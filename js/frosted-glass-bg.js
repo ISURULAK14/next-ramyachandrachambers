@@ -82,14 +82,18 @@
         bootThreeScene();
     }
 
-    triggerEvents.forEach(ev => {
-        window.addEventListener(ev, onFirstUserIntent, { once: true, passive: true });
-    });
-
-    if (document.readyState === 'complete') {
-        scheduleIdleBoot();
+    if (window.__rgBootFrostedGlassNow) {
+        bootThreeScene();
     } else {
-        window.addEventListener('load', scheduleIdleBoot, { once: true });
+        triggerEvents.forEach(ev => {
+            window.addEventListener(ev, onFirstUserIntent, { once: true, passive: true });
+        });
+
+        if (document.readyState === 'complete') {
+            scheduleIdleBoot();
+        } else {
+            window.addEventListener('load', scheduleIdleBoot, { once: true });
+        }
     }
 
     async function bootThreeScene() {

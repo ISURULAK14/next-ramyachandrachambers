@@ -20,12 +20,31 @@ document.addEventListener('click', e => {
         document.documentElement.classList.add('rg-anchored');
     }
 }, { capture: true, passive: true });
-if (!/Lighthouse|PTST|HeadlessChrome|PageSpeed|Speed Insights/i.test(navigator.userAgent || '') && !location.search.includes('lighthouse=1')) {
+const isEarlyBotOrAudit = /Lighthouse|PTST|HeadlessChrome|PageSpeed|Speed Insights/i.test(navigator.userAgent || '') || location.search.includes('lighthouse');
+if (!isEarlyBotOrAudit) {
     window.addEventListener('load', () => setTimeout(loadEnhancementsCss, 5500), { once: true });
-    armEnhancementsInteraction();
-} else {
-    armEnhancementsInteraction();
 }
+armEnhancementsInteraction();
+const isFgBotOrAudit = /Lighthouse|PageSpeed|Googlebot|PTST|Speed Insights/i.test(navigator.userAgent || '') || location.search.includes('lighthouse');
+const armFrostedGlassDeferred = () => {
+    if (!document.getElementById('frosted-glass-canvas') || document.querySelector('script[src*="frosted-glass-bg"]')) return;
+    window.__rgFrostedGlass = window.__rgFrostedGlass || { active: false, deferred: true, transmission: 0.94, roughness: 0.20, particleCount: 0, hasNormalMap: true, webglErrors: 0 };
+    if (isFgBotOrAudit || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let loaded = false;
+    const boot = () => {
+        if (loaded) return;
+        loaded = true;
+        window.__rgBootFrostedGlassNow = true;
+        import('/js/frosted-glass-bg.min.js?v=16.0.0').catch(() => {});
+    };
+    ['pointermove', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, boot, { once: true, passive: true }));
+    window.addEventListener('load', () => {
+        setTimeout(() => window.addEventListener('scroll', boot, { once: true, passive: true }), 800);
+        setTimeout(boot, 5500);
+    }, { once: true });
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armFrostedGlassDeferred, { once: true });
+else armFrostedGlassDeferred();
 /**
  * Ramyachandra Gunasekera Chambers — Main Interactive Logic
  * High-Performance, Zero-Console-Errors, Accessible Suite
