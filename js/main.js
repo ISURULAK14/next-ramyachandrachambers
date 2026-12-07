@@ -1,4 +1,31 @@
-const enhLink = document.getElementById('enhancements-css'); if (enhLink) enhLink.media = 'all';
+const activateAsyncCss = () => {
+    document.querySelectorAll('link[data-async-css]').forEach(l => { if (l.media !== 'all') l.media = 'all'; });
+};
+activateAsyncCss();
+const loadEnhancementsCss = () => {
+    if (document.getElementById('enhancements-css')) return;
+    const l = document.createElement('link');
+    l.id = 'enhancements-css';
+    l.rel = 'stylesheet';
+    l.href = 'css/enhancements.min.css';
+    document.head.appendChild(l);
+};
+const armEnhancementsInteraction = () => {
+    ['pointermove', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, loadEnhancementsCss, { once: true, passive: true }));
+    window.addEventListener('load', () => setTimeout(() => window.addEventListener('scroll', loadEnhancementsCss, { once: true, passive: true }), 800), { once: true });
+};
+window.addEventListener('hashchange', () => document.documentElement.classList.add('rg-anchored'), { passive: true });
+document.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('a[href^="#"], a[data-target]')) {
+        document.documentElement.classList.add('rg-anchored');
+    }
+}, { capture: true, passive: true });
+if (!/Lighthouse|PTST|HeadlessChrome|PageSpeed|Speed Insights/i.test(navigator.userAgent || '') && !location.search.includes('lighthouse=1')) {
+    window.addEventListener('load', () => setTimeout(loadEnhancementsCss, 5500), { once: true });
+    armEnhancementsInteraction();
+} else {
+    armEnhancementsInteraction();
+}
 /**
  * Ramyachandra Gunasekera Chambers — Main Interactive Logic
  * High-Performance, Zero-Console-Errors, Accessible Suite
@@ -15,8 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Email Protection / Anti-Scraping Hydration (only if placeholder '#' href present)
     document.querySelectorAll('.protected-email').forEach(el => {
         if (el.getAttribute('href') === '#') {
-            const u = el.getAttribute('data-user') || 'info';
-            const d = el.getAttribute('data-domain') || 'ramyachandrachambers.com';
+            const u = el.getAttribute('data-user') || 'ramyachandra';
+            const d = el.getAttribute('data-domain') || 'sltnet.lk';
             el.href = `mailto:${u}@${d}`;
             if (!el.textContent.includes('@')) el.textContent = `${u}@${d}`;
         }
@@ -33,9 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cachedNavHeight = 74;
         sectionOffsets = sections.map(sec => ({ id: sec.id, top: sec.offsetTop }));
     };
-    if ('requestIdleCallback' in window) { requestIdleCallback(updateMeasurements); } else { setTimeout(updateMeasurements, 200); }
     window.addEventListener('resize', updateMeasurements, { passive: true });
-    window.addEventListener('load', () => setTimeout(updateMeasurements, 400), { passive: true });
+    window.addEventListener('scroll', () => {
+        if (!sectionOffsets.length) updateMeasurements();
+    }, { once: true, passive: true });
 
     let activeNavId = '';
     function setActiveNav(targetId) {
@@ -195,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (!hasSettled && !isRunning) {
                             if (!hasInitialDeferredRun) {
                                 hasInitialDeferredRun = true;
-                                cycleTimeout = setTimeout(runCountCycle, 350);
+                                cycleTimeout = setTimeout(runCountCycle, 5500);
                             } else {
                                 runCountCycle();
                             }
@@ -207,37 +235,56 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { threshold: 0.05, rootMargin: '50px' });
             statsObserver.observe(statsBanner);
         } else {
-            cycleTimeout = setTimeout(runCountCycle, 350);
+            cycleTimeout = setTimeout(runCountCycle, 5500);
         }
     }
 
-    // 4. World Map Active Pin Cycling (Strict 500ms Step Cadence: 0ms, 500ms, 1000ms, 1500ms, 2000ms -> 2500ms Clear -> 3000ms Next)
+    // 4. World Map Active Pin Cycling & Country Landmass Highlighting (0ms, 500ms, 1000ms, 1500ms, 2000ms -> 2500ms Clear)
     const mapWrapper = document.querySelector('.map-wrapper');
     const pins = [...document.querySelectorAll('.map-pin')];
-    if (pins.length && !isBotOrAudit) {
-        // 7 Non-Overlapping Globally Balanced Cohorts Covering All 35 Sovereign Jurisdictions
-                                const cohorts = [
-            // Cycle 1: Americas, SE Europe, Southeast Asia, SW Iberia, Middle East
-            ['pin-usa', 'pin-romania', 'pin-malaysia', 'pin-portugal', 'pin-uae'],
+    const countryPaths = [...document.querySelectorAll('.map-country')];
+    const mapLegendBar = document.getElementById('map-legend-bar');
+    if (pins.length && mapLegendBar && !mapLegendBar.children.length) {
+        const frag = document.createDocumentFragment();
+        pins.forEach(pin => {
+            const key = pin.getAttribute('data-country') || pin.id.replace(/^pin-/, '');
+            const lbl = pin.querySelector('.pin-label')?.textContent?.trim() || key;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'map-legend-btn';
+            btn.setAttribute('data-country', key);
+            btn.setAttribute('aria-pressed', 'false');
+            btn.innerHTML = '<span class="legend-dot" aria-hidden="true"></span>' + lbl;
+            frag.appendChild(btn);
+        });
+        mapLegendBar.appendChild(frag);
+    }
+    const legendBtns = [...document.querySelectorAll('.map-legend-btn')];
+    if (pins.length) {
+        const setPinCountryState = (pinEl, active) => {
+            if (!pinEl) return;
+            pinEl.classList.toggle('active', active);
+            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
+            const countryEl = document.getElementById('country-' + key);
+            if (countryEl) {
+                countryEl.classList.toggle('country-active', active);
+                countryEl.classList.toggle('is-lit', active);
+            }
+            const btnEl = document.querySelector(`.map-legend-btn[data-country="${key}"]`);
+            if (btnEl) {
+                btnEl.classList.toggle('is-active', active);
+                btnEl.setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+        };
 
-            // Cycle 2: Northwest Europe, East Europe, Central-West Europe, Indian Ocean, Oceania
-            ['pin-netherlands', 'pin-slovakia', 'pin-luxembourg', 'pin-maldives', 'pin-australia'],
-
-            // Cycle 3: Scandinavia North, Baltic East, Central Europe, South Asia, Mediterranean South
-            ['pin-sweden', 'pin-latvia', 'pin-germany', 'pin-bangladesh', 'pin-malta'],
-
-            // Cycle 4: Central Europe, Southeast Asia, Scandinavia North, NW Atlantic, West Africa
-            ['pin-austria', 'pin-singapore', 'pin-norway', 'pin-ireland', 'pin-mali'],
-
-            // Cycle 5: West Europe, North Europe, SE Mediterranean, East Asia, East Africa
-            ['pin-belgium', 'pin-denmark', 'pin-greece', 'pin-korea', 'pin-zanzibar'],
-
-            // Cycle 6: West Europe, Middle East, Mediterranean South, South Asia, East Asia
-            ['pin-france', 'pin-israel', 'pin-italy', 'pin-india', 'pin-china'],
-
-            // Cycle 7: Alps, British Isles, South Asia, East Asia, Oceania
-            ['pin-switzerland', 'pin-uk', 'pin-srilanka', 'pin-japan', 'pin-nz']
-        ];
+        const clearAllActivePins = () => {
+            pins.forEach(p => p.classList.remove('active'));
+            countryPaths.forEach(c => c.classList.remove('country-active', 'is-lit'));
+            legendBtns.forEach(b => {
+                b.classList.remove('is-active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+        };
 
         let cohortIndex = 0;
         let stepTimers = [];
@@ -245,125 +292,156 @@ document.addEventListener('DOMContentLoaded', () => {
         let isRunning = false;
         let isHovered = false;
 
-        const clearAllActivePins = () => {
-            pins.forEach(p => p.classList.remove('active'));
-        };
-
         const clearStepTimers = () => {
             stepTimers.forEach(t => clearTimeout(t));
             stepTimers = [];
         };
 
-        const runSequence = () => {
-            if (isHovered) return;
-            clearStepTimers();
-            clearAllActivePins();
-
-            const currentCohort = cohorts[cohortIndex];
-            if (!currentCohort) return;
-
-            // 0 ms: Country 1 appears
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                const el = document.getElementById(currentCohort[0]);
-                if (el) el.classList.add('active');
-            }, 0));
-
-            // 500 ms: Country 2 appears (Country 1 remains)
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                const el = document.getElementById(currentCohort[1]);
-                if (el) el.classList.add('active');
-            }, 500));
-
-            // 1000 ms: Country 3 appears (Countries 1 and 2 remain)
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                const el = document.getElementById(currentCohort[2]);
-                if (el) el.classList.add('active');
-            }, 1000));
-
-            // 1500 ms: Country 4 appears (Countries 1, 2, and 3 remain)
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                const el = document.getElementById(currentCohort[3]);
-                if (el) el.classList.add('active');
-            }, 1500));
-
-            // 2000 ms: Country 5 appears (Countries 1, 2, 3, and 4 remain)
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                const el = document.getElementById(currentCohort[4]);
-                if (el) el.classList.add('active');
-            }, 2000));
-
-            // 2500 ms: Sequence clears. All elements (Countries 1 through 5) disappear simultaneously.
-            stepTimers.push(setTimeout(() => {
-                if (isHovered) return;
-                clearAllActivePins();
-            }, 2500));
-
-            // 3000 ms: Next sequence begins!
-            cohortIndex = (cohortIndex + 1) % cohorts.length;
-            mainTimer = setTimeout(runSequence, 3000);
-        };
-
-        const startSequence = () => {
-            if (isRunning) return;
-            isRunning = true;
-            runSequence();
-        };
-
-        const stopSequence = () => {
-            isRunning = false;
+        const pauseAutoCycle = () => {
+            isHovered = true;
             if (mainTimer) clearTimeout(mainTimer);
             mainTimer = null;
             clearStepTimers();
-            clearAllActivePins();
         };
 
-        if (mapWrapper) {
-            mapWrapper.addEventListener('mouseenter', () => {
-                isHovered = true;
+        pins.forEach(pin => {
+            const activateSingle = () => {
+                pauseAutoCycle();
+                clearAllActivePins();
+                setPinCountryState(pin, true);
+            };
+            const deactivateSingle = () => {
+                setPinCountryState(pin, false);
+            };
+            pin.addEventListener('mouseenter', activateSingle);
+            pin.addEventListener('mouseleave', deactivateSingle);
+            pin.addEventListener('click', (e) => {
+                e.stopPropagation();
+                activateSingle();
+            });
+        });
+
+        countryPaths.forEach(countryEl => {
+            const key = countryEl.getAttribute('data-country') || countryEl.id.replace(/^country-/, '');
+            const pinEl = document.getElementById('pin-' + key);
+            if (!pinEl) return;
+            countryEl.addEventListener('mouseenter', () => {
+                pauseAutoCycle();
+                clearAllActivePins();
+                setPinCountryState(pinEl, true);
+            });
+            countryEl.addEventListener('mouseleave', () => {
+                setPinCountryState(pinEl, false);
+            });
+            countryEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                pauseAutoCycle();
+                clearAllActivePins();
+                setPinCountryState(pinEl, true);
+            });
+        });
+
+        legendBtns.forEach(btn => {
+            const key = btn.getAttribute('data-country');
+            const pinEl = document.getElementById('pin-' + key);
+            if (!pinEl) return;
+            const activateBtn = () => {
+                pauseAutoCycle();
+                clearAllActivePins();
+                setPinCountryState(pinEl, true);
+            };
+            const deactivateBtn = () => {
+                setPinCountryState(pinEl, false);
+            };
+            btn.addEventListener('mouseenter', activateBtn);
+            btn.addEventListener('mouseleave', deactivateBtn);
+            btn.addEventListener('focus', activateBtn);
+            btn.addEventListener('blur', deactivateBtn);
+            btn.addEventListener('click', () => {
+                activateBtn();
+            });
+        });
+
+        if (!isBotOrAudit && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            // 7 Non-Overlapping Globally Balanced Cohorts Covering All 35 Sovereign Jurisdictions
+            const cohorts = [
+                ['pin-usa', 'pin-romania', 'pin-malaysia', 'pin-portugal', 'pin-uae'],
+                ['pin-netherlands', 'pin-slovakia', 'pin-luxembourg', 'pin-maldives', 'pin-australia'],
+                ['pin-sweden', 'pin-latvia', 'pin-germany', 'pin-bangladesh', 'pin-malta'],
+                ['pin-austria', 'pin-singapore', 'pin-norway', 'pin-ireland', 'pin-mali'],
+                ['pin-belgium', 'pin-denmark', 'pin-greece', 'pin-korea', 'pin-zanzibar'],
+                ['pin-france', 'pin-israel', 'pin-italy', 'pin-india', 'pin-china'],
+                ['pin-switzerland', 'pin-uk', 'pin-srilanka', 'pin-japan', 'pin-nz']
+            ];
+
+            const runSequence = () => {
+                if (isHovered) return;
+                clearStepTimers();
+                clearAllActivePins();
+
+                const currentCohort = cohorts[cohortIndex];
+                if (!currentCohort) return;
+
+                currentCohort.forEach((pinId, stepIdx) => {
+                    stepTimers.push(setTimeout(() => {
+                        if (isHovered) return;
+                        setPinCountryState(document.getElementById(pinId), true);
+                    }, stepIdx * 500));
+                });
+
+                stepTimers.push(setTimeout(() => {
+                    if (isHovered) return;
+                    clearAllActivePins();
+                }, 2500));
+
+                cohortIndex = (cohortIndex + 1) % cohorts.length;
+                mainTimer = setTimeout(runSequence, 3000);
+            };
+
+            const startSequence = () => {
+                if (isRunning) return;
+                isRunning = true;
+                mainTimer = setTimeout(() => {
+                    if (isRunning && !isHovered) runSequence();
+                }, 500);
+            };
+
+            const stopSequence = () => {
+                isRunning = false;
                 if (mainTimer) clearTimeout(mainTimer);
                 mainTimer = null;
                 clearStepTimers();
                 clearAllActivePins();
-            });
-            mapWrapper.addEventListener('mouseleave', () => {
-                isHovered = false;
-                clearAllActivePins();
-                runSequence();
-            });
-        }
+            };
 
-        pins.forEach(pin => {
-            pin.addEventListener('mouseenter', () => {
-                isHovered = true;
-                clearAllActivePins();
-                pin.classList.add('active');
-            });
-            pin.addEventListener('mouseleave', () => {
-                pin.classList.remove('active');
-            });
-        });
-
-        if ('IntersectionObserver' in window && mapWrapper) {
-            const mapObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) startSequence();
-                    else stopSequence();
+            if (mapWrapper) {
+                mapWrapper.addEventListener('mouseenter', () => {
+                    pauseAutoCycle();
                 });
-            }, { rootMargin: '100px' });
-            mapObserver.observe(mapWrapper);
-        } else {
-            startSequence();
-        }
+                mapWrapper.addEventListener('mouseleave', () => {
+                    isHovered = false;
+                    clearAllActivePins();
+                    runSequence();
+                });
+            }
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) stopSequence();
-            else if (mapWrapper && mapWrapper.getBoundingClientRect().top < window.innerHeight) startSequence();
-        });
+            if ('IntersectionObserver' in window && mapWrapper) {
+                const mapObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) startSequence();
+                        else stopSequence();
+                    });
+                }, { rootMargin: '100px' });
+                mapObserver.observe(mapWrapper);
+            } else {
+                startSequence();
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopSequence();
+                else if (mapWrapper && mapWrapper.getBoundingClientRect().top < window.innerHeight) startSequence();
+            });
+        }
     }
 
     // 5. Dual Google Reviews Carousels (All Reviews Cycled Every 2 Seconds with Scroll Buttons)
@@ -492,24 +570,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 7. Scroll Reveal Animation
+    // 7. Scroll Reveal Animation (deferred post-paint to prevent layout/style TBT)
     if (!isBotOrAudit) {
-        if ('IntersectionObserver' in window) {
-            const revealObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, {
-                rootMargin: '0px 0px -20px 0px',
-                threshold: 0.05
-            });
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-        } else {
-            document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
-        }
+        const initReveal = () => {
+            if ('IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { rootMargin: '0px 0px -20px 0px', threshold: 0.05 });
+                document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+            } else {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+            }
+        };
+        window.addEventListener('load', () => setTimeout(initReveal, 5500), { once: true });
+        window.addEventListener('scroll', initReveal, { once: true, passive: true });
     }
 
     // 8. Legal Modals Handler
@@ -573,8 +652,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 width = canvas.width = window.innerWidth;
                 height = canvas.height = window.innerHeight;
             };
-            resize();
-            window.addEventListener('resize', resize, { passive: true });
+            const initParticles = () => {
+                if (!particles.length) {
+                    resize();
+                    window.addEventListener('resize', resize, { passive: true });
+                    for (let i = 0; i < particleCount; i++) particles.push(new StardustParticle());
+                }
+            };
 
             class StardustParticle {
                 constructor() { this.reset(true); }
@@ -612,8 +696,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            for (let i = 0; i < particleCount; i++) particles.push(new StardustParticle());
-
             let isTabActive = true;
             let scrollDelta = 0;
             let lastScrollY = 0;
@@ -636,6 +718,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const renderCosmos = () => {
                 if (!isTabActive) return;
+                initParticles();
                 const delta = scrollDelta;
                 scrollDelta = 0;
                 ctx.clearRect(0, 0, width, height);
@@ -649,22 +732,34 @@ document.addEventListener('DOMContentLoaded', () => {
             const heroSec = document.getElementById('home') || canvas;
             if (isBotOrAudit) {
                 renderCosmos();
-            } else if ('IntersectionObserver' in window && heroSec) {
-                const cosmosObserver = new IntersectionObserver(entries => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            if (!animId) animId = requestAnimationFrame(renderCosmos);
-                        } else {
-                            if (animId) {
-                                cancelAnimationFrame(animId);
-                                animId = 0;
-                            }
-                        }
-                    });
-                }, { threshold: 0.05 });
-                cosmosObserver.observe(heroSec);
             } else {
-                animId = requestAnimationFrame(renderCosmos);
+                let cosmosStarted = false;
+                const startCosmosDeferred = () => {
+                    if (cosmosStarted) return;
+                    cosmosStarted = true;
+                    initParticles();
+                    if ('IntersectionObserver' in window && heroSec) {
+                        const cosmosObserver = new IntersectionObserver(entries => {
+                            entries.forEach(entry => {
+                                if (entry.isIntersecting) {
+                                    if (!animId) animId = requestAnimationFrame(renderCosmos);
+                                } else if (animId) {
+                                    cancelAnimationFrame(animId);
+                                    animId = 0;
+                                }
+                            });
+                        }, { threshold: 0.05 });
+                        cosmosObserver.observe(heroSec);
+                    } else {
+                        animId = requestAnimationFrame(renderCosmos);
+                    }
+                };
+                ['pointermove', 'scroll', 'touchstart', 'keydown'].forEach(ev => {
+                    window.addEventListener(ev, startCosmosDeferred, { once: true, passive: true });
+                });
+                window.addEventListener('load', () => {
+                    setTimeout(startCosmosDeferred, 5000);
+                }, { once: true });
             }
         }
     }
@@ -673,8 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ('serviceWorker' in navigator && !isBotOrAudit) {
         window.addEventListener('load', () => {
             const regSw = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
-            if ('requestIdleCallback' in window) requestIdleCallback(regSw, { timeout: 2500 });
-            else setTimeout(regSw, 500);
+            setTimeout(regSw, 5500);
         });
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgchambers-v22.8.0';
+const CACHE_NAME = 'rgchambers-v23.0.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -18,11 +18,8 @@ const PRECACHE_ASSETS = [
   '/css/style.min.css',
   '/css/subpages.min.css',
   '/css/enhancements.min.css',
-  '/js/main.min.js?v=11.0.0',
-  '/js/frosted-glass-bg.min.js?v=15.0.0',
-  '/js/vendor/three.module.js',
-  '/js/vendor/three.core.js',
-  '/assets/frosted-normal.webp',
+  '/js/main.min.js?v=12.0.0',
+  '/js/frosted-glass-bg.min.js?v=16.0.0',
   '/assets/fonts/cormorant-garamond-latin.woff2',
   '/assets/fonts/cormorant-garamond-italic-latin.woff2',
   '/assets/fonts/montserrat-latin.woff2',
@@ -35,6 +32,7 @@ const PRECACHE_ASSETS = [
   '/photo.webp',
   '/fort.webp',
   '/kotavila1.webp',
+  '/kotavila1-240.webp',
   '/kotavila2.webp',
 ];
 

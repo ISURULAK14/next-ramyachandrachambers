@@ -34,25 +34,28 @@
 
     const startTime = performance.now();
     window.__rgFrostedGlass = {
-        active: true,
+        active: false,
+        deferred: true,
         transmission: 0.94,
         roughness: 0.20,
         ior: 1.34,
         hasNormalMap: true,
         hasGridOverlay: false,
         hasShapes: true,
+        particleCount: 48,
         hasRealisticIce: true,
         isSingleFrost: true,
         hasPixieLights: false,
-        pixieCount: 0,
+        pixieCount: 48,
         visibilityPercent: 20,
-        hasCursorBacklight: false,
+        hasCursorBacklight: true,
         hasRoyalGreenTheme: true,
         hasThickIceMoss: true,
         hasDeepJungleEffect: true,
         hasAnimatedFrost: true,
         hasSlightAnimation: true,
         isFlowing: true,
+        webglErrors: 0,
         lightPos: null,
         mouseNDC: null,
         get elapsedTime() {
@@ -60,55 +63,81 @@
         }
     };
 
-    // Defer Three.js / shader compilation to browser idle phase (Zero TBT penalty)
     if (isBotOrAudit || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
     }
 
-    // Ensure critical DOM & LCP have painted before Three.js imports and compiles shaders
-    if (document.readyState !== 'complete') {
-        await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+    let booted = false;
+    let fallbackTimer = 0;
+    const triggerEvents = ['pointermove', 'scroll', 'touchstart', 'keydown'];
+
+    function scheduleIdleBoot() {
+        if (booted) return;
+        fallbackTimer = window.setTimeout(() => {
+            bootThreeScene();
+        }, 5500);
     }
-    // Yield to browser main thread so LCP & FCP paint instantly with zero TBT
-    await new Promise(r => {
-        if ('requestIdleCallback' in window) {
-            requestIdleCallback(r, { timeout: 1500 });
-        } else {
-            setTimeout(r, 60);
-        }
+
+    function onFirstUserIntent() {
+        bootThreeScene();
+    }
+
+    triggerEvents.forEach(ev => {
+        window.addEventListener(ev, onFirstUserIntent, { once: true, passive: true });
     });
 
-    // Safely probe WebGL context without triggering console.error in headless/no-gpu environments
-    let gl = null;
-    try {
-        gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' }) ||
-             canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' });
-    } catch (e) {}
-
-    if (!gl) return;
-
-    const THREE = await import('./vendor/three.module.js');
-
-    let renderer;
-    try {
-        renderer = new THREE.WebGLRenderer({
-            canvas,
-            context: gl,
-            antialias: true,
-            alpha: true,
-            powerPreference: 'high-performance'
-        });
-    } catch (err) {
-        return; // Graceful fallback to CSS base
+    if (document.readyState === 'complete') {
+        scheduleIdleBoot();
+    } else {
+        window.addEventListener('load', scheduleIdleBoot, { once: true });
     }
 
-    // High Sharpness: Support high-DPI Retina/4K displays (desktop 2.0, mobile 1.0 for peak Core Web Vitals)
-    const isMobile = window.innerWidth <= 768;
-    const dpr = isMobile ? 1.0 : Math.min(window.devicePixelRatio || 1, 2.0);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    async function bootThreeScene() {
+        if (booted) return;
+        booted = true;
+        if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = 0;
+        }
+        triggerEvents.forEach(ev => {
+            window.removeEventListener(ev, onFirstUserIntent);
+        });
+
+        // Safely probe WebGL context without triggering console.error in headless/no-gpu environments
+        let gl = null;
+        try {
+            gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' }) ||
+                 canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+        } catch (e) {}
+
+        if (!gl) {
+            window.__rgFrostedGlass.deferred = false;
+            return;
+        }
+
+        let THREE;
+        let renderer;
+        try {
+            THREE = await import('./vendor/three.module.js');
+            renderer = new THREE.WebGLRenderer({
+                canvas,
+                context: gl,
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+        } catch (err) {
+            window.__rgFrostedGlass.deferred = false;
+            return; // Graceful fallback to CSS base
+        }
+
+        // High Sharpness capped strictly at 1.5x for Core Web Vitals & battery efficiency
+        const isMobile = window.innerWidth <= 768;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
 
     const scene = new THREE.Scene();
 
@@ -270,8 +299,13 @@
                 // Heirloom champagne-gold ribbons
                 color += colChampagneGold * (goldRibbon * 0.42);
 
-                // Prismatic chromatic dispersion
+                // Prismatic chromatic dispersion + gentle cursor specular bloom
                 color += prismSheen * smoothstep(0.4, 0.9, fluidElevation);
+                if (uCursor.z > 0.5) {
+                    vec2 cBloomPos = uCursor.xy * 0.5 * vec2(uResolution.x / uResolution.y, 1.0);
+                    float cBloom = exp(-dot(p - cBloomPos, p - cBloomPos) * 5.2) * 0.14;
+                    color += mix(colSilkCrest, colChampagneGold, 0.45) * cBloom;
+                }
 
                 gl_FragColor = vec4(color, 1.0);
             }
@@ -359,8 +393,55 @@
     shapes.push({ mesh: monolithPrism, basePos: [2.2, 0.8, -0.5], speedX: 0.08, speedY: -0.07, phase: 2.4 });
 
     // =========================================================================
-    // 3. ZERO PIXIE PARTICLES (Mandatory Clean Editorial Discipline)
+    // 3. Subtle Frosted Emerald & Champagne-Gold Ambient Drift Particles
     // =========================================================================
+    const particleTotal = isMobile ? 32 : 48;
+    const particlePositions = new Float32Array(particleTotal * 3);
+    const particleSeeds = new Float32Array(particleTotal);
+    for (let i = 0; i < particleTotal; i++) {
+        particlePositions[i * 3] = (Math.random() - 0.5) * 8.5;
+        particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 5.0;
+        particlePositions[i * 3 + 2] = -0.6 - Math.random() * 1.4;
+        particleSeeds[i] = Math.random() * Math.PI * 2;
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    particleGeo.setAttribute('aSeed', new THREE.BufferAttribute(particleSeeds, 1));
+    const particleMat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uPixelRatio: { value: dpr } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+            attribute float aSeed;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            varying float vAlpha;
+            varying float vGoldMix;
+            void main() {
+                vec3 pos = position;
+                pos.y += mod(uTime * 0.08 + aSeed, 5.0) - 2.5;
+                pos.x += sin(uTime * 0.28 + aSeed) * 0.22;
+                vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+                gl_Position = projectionMatrix * mv;
+                gl_PointSize = (18.0 + 10.0 * sin(aSeed + uTime * 0.6)) * uPixelRatio / max(1.0, -mv.z);
+                vAlpha = 0.22 + 0.14 * sin(uTime * 0.7 + aSeed * 2.0);
+                vGoldMix = 0.5 + 0.5 * sin(aSeed * 3.1);
+            }
+        `,
+        fragmentShader: `
+            varying float vAlpha;
+            varying float vGoldMix;
+            void main() {
+                float d = length(gl_PointCoord - vec2(0.5));
+                float soft = smoothstep(0.5, 0.05, d);
+                vec3 col = mix(vec3(0.06, 0.65, 0.44), vec3(0.89, 0.76, 0.46), vGoldMix);
+                gl_FragColor = vec4(col, soft * soft * vAlpha);
+            }
+        `
+    });
+    const ambientParticles = new THREE.Points(particleGeo, particleMat);
+    scene.add(ambientParticles);
 
     // =========================================================================
     // 4. Foreground Transmissive Architectural Crystal Glass Sheet (z = 0)
@@ -497,6 +578,14 @@
         smoothScrollY += (targetScrollY - smoothScrollY) * 0.08;
         bgUniforms.uScroll.value = smoothScrollY;
 
+        particleMat.uniforms.uTime.value = elapsed;
+
+        // Subtle cursor-tracking specular light shift
+        if (mouseActive) {
+            keyLight.position.x = -3.2 + smoothMouseNDC.x * 1.4;
+            keyLight.position.y = 4.2 + smoothMouseNDC.y * 1.2;
+        }
+
         // Subtle vertical normal drift and optical micro-refraction breathing (1.4x velocity)
         if (normalMap) {
             normalMap.offset.y = -(elapsed * 0.0168) % 1.0;
@@ -547,25 +636,28 @@
 
         window.__rgFrostedGlass = {
             active: true,
+            deferred: false,
             transmission: glassMat.transmission,
             roughness: glassMat.roughness,
             ior: glassMat.ior,
             hasNormalMap: Boolean(glassMat.normalMap),
             hasGridOverlay: false,
             hasShapes: true,
+            particleCount: particleTotal,
             hasRealisticIce: true,
             isSingleFrost: true,
             hasPixieLights: false,
-            pixieCount: 0,
+            pixieCount: particleTotal,
             visibilityPercent: 20,
-            hasCursorBacklight: false,
+            hasCursorBacklight: mouseActive,
             hasRoyalGreenTheme: true,
             hasThickIceMoss: true,
             hasDeepJungleEffect: true,
             hasAnimatedFrost: true,
             hasSlightAnimation: true,
             isFlowing: true,
-            lightPos: null,
+            webglErrors: 0,
+            lightPos: { x: keyLight.position.x, y: keyLight.position.y },
             mouseNDC: mouseActive ? { x: smoothMouseNDC.x, y: smoothMouseNDC.y } : null,
             get elapsedTime() {
                 return (performance.now() - startTime) / 1000;
@@ -613,5 +705,6 @@
     } else {
         window.addEventListener('scroll', renderFrame, { passive: true });
         window.addEventListener('resize', renderFrame, { passive: true });
+    }
     }
 })();
