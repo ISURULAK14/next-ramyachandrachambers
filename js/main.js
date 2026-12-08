@@ -320,15 +320,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
         };
 
-        // 7 geographically dispersed cohorts of 5 countries (zero label overlap)
+        // 7 geographically dispersed cohorts of 5 countries (zero adjacent European overlap)
         const cohorts = [
-            ['usa', 'uk', 'uae', 'japan', 'australia'],
-            ['mali', 'france', 'israel', 'india', 'nz'],
-            ['ireland', 'germany', 'zanzibar', 'china', 'singapore'],
-            ['portugal', 'sweden', 'romania', 'maldives', 'korea'],
-            ['belgium', 'latvia', 'greece', 'bangladesh', 'malaysia'],
-            ['netherlands', 'switzerland', 'slovakia', 'srilanka', 'austria'],
-            ['norway', 'denmark', 'luxembourg', 'italy', 'malta']
+            ['usa', 'uk', 'slovakia', 'india', 'australia'],
+            ['mali', 'portugal', 'austria', 'china', 'nz'],
+            ['ireland', 'france', 'romania', 'maldives', 'japan'],
+            ['norway', 'switzerland', 'uae', 'singapore', 'korea'],
+            ['sweden', 'luxembourg', 'israel', 'bangladesh', 'malaysia'],
+            ['latvia', 'belgium', 'zanzibar', 'srilanka', 'germany'],
+            ['denmark', 'netherlands', 'malta', 'italy', 'greece']
         ].map(group => group.map(k => document.getElementById('pin-' + k)).filter(Boolean)).filter(g => g.length);
 
         const activatePinsList = (pinList) => {
