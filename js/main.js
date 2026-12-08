@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
             setActiveCountry(currentIndex);
             currentIndex = (currentIndex + 1) % pins.length;
-            cycleTimer = setTimeout(advanceCycle, 2000);
+            cycleTimer = setTimeout(advanceCycle, 100);
         };
 
         const scheduleResume = (fromPin) => {
