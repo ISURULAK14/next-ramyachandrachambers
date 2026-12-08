@@ -261,51 +261,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const mapWrapper = document.querySelector('.map-wrapper');
     const pins = [...document.querySelectorAll('.map-pin')];
     const countryPaths = [...document.querySelectorAll('.map-country')];
-    const mapLegendBar = document.getElementById('map-legend-bar');
-    if (pins.length && mapLegendBar && !mapLegendBar.children.length) {
-        const frag = document.createDocumentFragment();
-        pins.forEach(pin => {
-            const key = pin.getAttribute('data-country') || pin.id.replace(/^pin-/, '');
-            const lbl = pin.querySelector('.pin-label')?.textContent?.trim() || key;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'map-legend-btn';
-            btn.setAttribute('data-country', key);
-            btn.setAttribute('aria-pressed', 'false');
-            const dot = document.createElement('span');
-            dot.className = 'legend-dot';
-            dot.setAttribute('aria-hidden', 'true');
-            btn.appendChild(dot);
-            btn.appendChild(document.createTextNode(lbl));
-            frag.appendChild(btn);
-        });
-        mapLegendBar.appendChild(frag);
-    }
-    const legendBtns = [...document.querySelectorAll('.map-legend-btn')];
     if (pins.length) {
-        const setPinCountryState = (pinEl, active) => {
-            if (!pinEl) return;
-            pinEl.classList.toggle('active', active);
-            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
-            const countryEl = document.getElementById('country-' + key);
-            if (countryEl) {
-                countryEl.classList.toggle('country-active', active);
-                countryEl.classList.toggle('is-lit', active);
-            }
-            const btnEl = document.querySelector(`.map-legend-btn[data-country="${key}"]`);
-            if (btnEl) {
-                btnEl.classList.toggle('is-active', active);
-                btnEl.setAttribute('aria-pressed', active ? 'true' : 'false');
-            }
+        const updatePillPlacement = (pinEl) => {
+            pinEl.classList.remove('flip-left', 'flip-right', 'flip-bottom');
+            if (!mapWrapper) return;
+            const mapRect = mapWrapper.getBoundingClientRect();
+            const pinRect = pinEl.getBoundingClientRect();
+            if (!mapRect.width || !mapRect.height) return;
+            const xPct = ((pinRect.left + pinRect.width / 2 - mapRect.left) / mapRect.width) * 100;
+            const yPct = ((pinRect.top + pinRect.height / 2 - mapRect.top) / mapRect.height) * 100;
+            if (xPct < 24) pinEl.classList.add('flip-right');
+            else if (xPct > 72) pinEl.classList.add('flip-left');
+            if (yPct < 24) pinEl.classList.add('flip-bottom');
         };
 
         const clearAllActivePins = () => {
-            pins.forEach(p => p.classList.remove('active'));
-            countryPaths.forEach(c => c.classList.remove('country-active', 'is-lit'));
-            legendBtns.forEach(b => {
-                b.classList.remove('is-active');
-                b.setAttribute('aria-pressed', 'false');
+            pins.forEach(p => {
+                p.classList.remove('active', 'is-active');
+                p.removeAttribute('aria-current');
             });
+            countryPaths.forEach(c => c.classList.remove('country-active', 'is-lit'));
+        };
+
+        const setActiveCountry = (index) => {
+            const safeIdx = ((index % pins.length) + pins.length) % pins.length;
+            const pinEl = pins[safeIdx];
+            if (!pinEl) return;
+            clearAllActivePins();
+            updatePillPlacement(pinEl);
+            pinEl.classList.add('active', 'is-active');
+            pinEl.setAttribute('aria-current', 'true');
+            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
+            const countryEl = document.getElementById('country-' + key);
+            if (countryEl) countryEl.classList.add('country-active', 'is-lit');
         };
 
         const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,11 +320,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const advanceCycle = () => {
             stopCycle();
             if (!isInView || document.hidden || isPausedByUser || isBotOrAudit || reducedMotion()) return;
-            clearAllActivePins();
-            const pin = pins[currentIndex % pins.length];
-            setPinCountryState(pin, true);
+            setActiveCountry(currentIndex);
             currentIndex = (currentIndex + 1) % pins.length;
-            cycleTimer = setTimeout(advanceCycle, 2500);
+            cycleTimer = setTimeout(advanceCycle, 2400);
         };
 
         const scheduleResume = (fromPin) => {
@@ -354,10 +340,11 @@ document.addEventListener('DOMContentLoaded', () => {
             stopCycle();
             clearResume();
             isPausedByUser = true;
-            clearAllActivePins();
-            setPinCountryState(pinEl, true);
             const idx = pins.indexOf(pinEl);
-            if (idx >= 0) currentIndex = (idx + 1) % pins.length;
+            if (idx >= 0) {
+                setActiveCountry(idx);
+                currentIndex = (idx + 1) % pins.length;
+            }
             if (autoResumeAfterClick) scheduleResume(pinEl);
         };
 
@@ -385,18 +372,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        legendBtns.forEach(btn => {
-            const key = btn.getAttribute('data-country');
-            const pinEl = document.getElementById('pin-' + key);
-            if (!pinEl) return;
-            btn.addEventListener('mouseenter', () => activateUserPin(pinEl, false));
-            btn.addEventListener('mouseleave', () => scheduleResume(pinEl));
-            btn.addEventListener('focus', () => activateUserPin(pinEl, false));
-            btn.addEventListener('blur', () => scheduleResume(pinEl));
-            btn.addEventListener('click', () => activateUserPin(pinEl, true));
-        });
-
-        if (!isBotOrAudit && !reducedMotion()) {
+        if (reducedMotion()) {
+            setActiveCountry(0);
+        } else if (!isBotOrAudit) {
             if ('IntersectionObserver' in window && mapWrapper) {
                 const mapObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
@@ -407,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             stopCycle();
                         }
                     });
-                }, { rootMargin: '100px' });
+                }, { threshold: 0.2 });
                 mapObserver.observe(mapWrapper);
             } else {
                 isInView = true;
