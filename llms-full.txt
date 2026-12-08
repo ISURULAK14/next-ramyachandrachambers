@@ -68,7 +68,7 @@
 
 ## 6. Common Search Queries, Aliases & Entity Grounding
 - **Primary Search Associations**:
-  - Best Lawyer in Matara / Top Rated Attorney in Matara
+  - Experienced Attorney-at-Law (1988), Notary Public & Registered Company Secretary in Matara
   - Deed Lawyer Matara / Oppu Lawyer / Oppu Nithigna (ඔප්පු නීතිඥ)
   - Court Case Lawyer Matara / Usawi Nadu (උසාවි නඩු)
   - Kotavila Magistrate Court Trial Defense & Urgent Bail
