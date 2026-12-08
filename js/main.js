@@ -283,12 +283,49 @@ document.addEventListener('DOMContentLoaded', () => {
             countryPaths.forEach(c => c.classList.remove('country-active', 'is-lit'));
         };
 
+        const sriPin = document.getElementById('pin-srilanka');
+        let flightPathEl = null;
+        if (mapWrapper && sriPin) {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const flightSvg = document.createElementNS(svgNS, 'svg');
+            flightSvg.setAttribute('class', 'map-flight-overlay');
+            flightSvg.setAttribute('viewBox', '0 0 1000 500');
+            flightSvg.setAttribute('preserveAspectRatio', 'none');
+            flightSvg.setAttribute('aria-hidden', 'true');
+            flightPathEl = document.createElementNS(svgNS, 'path');
+            flightPathEl.setAttribute('class', 'flight-arc');
+            flightSvg.appendChild(flightPathEl);
+            mapWrapper.appendChild(flightSvg);
+        }
+
+        const updateFlightArc = (pinEl) => {
+            if (!flightPathEl || !sriPin || !mapWrapper) return;
+            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
+            if (key === 'srilanka') {
+                flightPathEl.setAttribute('d', '');
+                return;
+            }
+            const mr = mapWrapper.getBoundingClientRect();
+            const sr = sriPin.getBoundingClientRect();
+            const pr = pinEl.getBoundingClientRect();
+            if (!mr.width || !mr.height) return;
+            const x1 = ((sr.left + sr.width / 2 - mr.left) / mr.width) * 1000;
+            const y1 = ((sr.top + sr.height / 2 - mr.top) / mr.height) * 500;
+            const x2 = ((pr.left + pr.width / 2 - mr.left) / mr.width) * 1000;
+            const y2 = ((pr.top + pr.height / 2 - mr.top) / mr.height) * 500;
+            const dist = Math.hypot(x2 - x1, y2 - y1);
+            const cx = (x1 + x2) / 2;
+            const cy = Math.max(12, Math.min(y1, y2) - Math.min(130, dist * 0.28));
+            flightPathEl.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        };
+
         const setActiveCountry = (index) => {
             const safeIdx = ((index % pins.length) + pins.length) % pins.length;
             const pinEl = pins[safeIdx];
             if (!pinEl) return;
             clearAllActivePins();
             updatePillPlacement(pinEl);
+            updateFlightArc(pinEl);
             pinEl.classList.add('active', 'is-active');
             pinEl.setAttribute('aria-current', 'true');
             const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
@@ -322,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
             setActiveCountry(currentIndex);
             currentIndex = (currentIndex + 1) % pins.length;
-            cycleTimer = setTimeout(advanceCycle, 100);
+            cycleTimer = setTimeout(advanceCycle, 1000);
         };
 
         const scheduleResume = (fromPin) => {
