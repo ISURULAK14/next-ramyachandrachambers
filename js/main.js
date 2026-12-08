@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 setActiveCountry(currentIndex);
                 currentIndex = (currentIndex + 1) % pins.length;
             }
-            cycleTimer = setTimeout(advanceCycle, 1000);
+            cycleTimer = setTimeout(advanceCycle, 1500);
         };
 
         const scheduleResume = (fromPin) => {
