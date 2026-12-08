@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const sriPin = document.getElementById('pin-srilanka');
-        let flightPathEl = null;
+        const flightArcs = [];
         if (mapWrapper && sriPin) {
             const svgNS = 'http://www.w3.org/2000/svg';
             const flightSvg = document.createElementNS(svgNS, 'svg');
@@ -292,45 +292,62 @@ document.addEventListener('DOMContentLoaded', () => {
             flightSvg.setAttribute('viewBox', '0 0 1000 500');
             flightSvg.setAttribute('preserveAspectRatio', 'none');
             flightSvg.setAttribute('aria-hidden', 'true');
-            flightPathEl = document.createElementNS(svgNS, 'path');
-            flightPathEl.setAttribute('class', 'flight-arc');
-            flightSvg.appendChild(flightPathEl);
+            for (let i = 0; i < 5; i++) {
+                const p = document.createElementNS(svgNS, 'path');
+                p.setAttribute('class', 'flight-arc');
+                flightSvg.appendChild(p);
+                flightArcs.push(p);
+            }
             mapWrapper.appendChild(flightSvg);
         }
 
-        const updateFlightArc = (pinEl) => {
-            if (!flightPathEl || !sriPin || !mapWrapper) return;
+        const buildFlightArcD = (pinEl) => {
+            if (!sriPin || !mapWrapper) return '';
             const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
-            if (key === 'srilanka') {
-                flightPathEl.setAttribute('d', '');
-                return;
-            }
+            if (key === 'srilanka') return '';
             const mr = mapWrapper.getBoundingClientRect();
             const sr = sriPin.getBoundingClientRect();
             const pr = pinEl.getBoundingClientRect();
-            if (!mr.width || !mr.height) return;
-            const x1 = ((sr.left + sr.width / 2 - mr.left) / mr.width) * 1000;
-            const y1 = ((sr.top + sr.height / 2 - mr.top) / mr.height) * 500;
-            const x2 = ((pr.left + pr.width / 2 - mr.left) / mr.width) * 1000;
-            const y2 = ((pr.top + pr.height / 2 - mr.top) / mr.height) * 500;
+            if (!mr.width || !mr.height) return '';
+            // Path starts at foreign country (x1, y1) and travels TO Sri Lanka (x2, y2)
+            const x1 = ((pr.left + pr.width / 2 - mr.left) / mr.width) * 1000;
+            const y1 = ((pr.top + pr.height / 2 - mr.top) / mr.height) * 500;
+            const x2 = ((sr.left + sr.width / 2 - mr.left) / mr.width) * 1000;
+            const y2 = ((sr.top + sr.height / 2 - mr.top) / mr.height) * 500;
             const dist = Math.hypot(x2 - x1, y2 - y1);
             const cx = (x1 + x2) / 2;
             const cy = Math.max(12, Math.min(y1, y2) - Math.min(130, dist * 0.28));
-            flightPathEl.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+            return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        };
+
+        // 7 geographically dispersed cohorts of 5 countries (zero label overlap)
+        const cohorts = [
+            ['usa', 'uk', 'uae', 'japan', 'australia'],
+            ['mali', 'france', 'israel', 'india', 'nz'],
+            ['ireland', 'germany', 'zanzibar', 'china', 'singapore'],
+            ['portugal', 'sweden', 'romania', 'maldives', 'korea'],
+            ['belgium', 'latvia', 'greece', 'bangladesh', 'malaysia'],
+            ['netherlands', 'switzerland', 'slovakia', 'srilanka', 'austria'],
+            ['norway', 'denmark', 'luxembourg', 'italy', 'malta']
+        ].map(group => group.map(k => document.getElementById('pin-' + k)).filter(Boolean)).filter(g => g.length);
+
+        const activatePinsList = (pinList) => {
+            clearAllActivePins();
+            flightArcs.forEach(a => a.setAttribute('d', ''));
+            pinList.forEach((pinEl, i) => {
+                updatePillPlacement(pinEl);
+                pinEl.classList.add('active', 'is-active');
+                pinEl.setAttribute('aria-current', 'true');
+                const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
+                const countryEl = document.getElementById('country-' + key);
+                if (countryEl) countryEl.classList.add('country-active', 'is-lit');
+                if (flightArcs[i]) flightArcs[i].setAttribute('d', buildFlightArcD(pinEl));
+            });
         };
 
         const setActiveCountry = (index) => {
             const safeIdx = ((index % pins.length) + pins.length) % pins.length;
-            const pinEl = pins[safeIdx];
-            if (!pinEl) return;
-            clearAllActivePins();
-            updatePillPlacement(pinEl);
-            updateFlightArc(pinEl);
-            pinEl.classList.add('active', 'is-active');
-            pinEl.setAttribute('aria-current', 'true');
-            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
-            const countryEl = document.getElementById('country-' + key);
-            if (countryEl) countryEl.classList.add('country-active', 'is-lit');
+            if (pins[safeIdx]) activatePinsList([pins[safeIdx]]);
         };
 
         const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -357,8 +374,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const advanceCycle = () => {
             stopCycle();
             if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
-            setActiveCountry(currentIndex);
-            currentIndex = (currentIndex + 1) % pins.length;
+            if (cohorts.length) {
+                activatePinsList(cohorts[currentIndex % cohorts.length]);
+                currentIndex = (currentIndex + 1) % cohorts.length;
+            } else {
+                setActiveCountry(currentIndex);
+                currentIndex = (currentIndex + 1) % pins.length;
+            }
             cycleTimer = setTimeout(advanceCycle, 1000);
         };
 
