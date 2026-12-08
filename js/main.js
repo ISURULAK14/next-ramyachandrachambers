@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const advanceCycle = () => {
             stopCycle();
-            if (!isInView || document.hidden || isPausedByUser || isBotOrAudit || reducedMotion()) return;
+            if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
             setActiveCountry(currentIndex);
             currentIndex = (currentIndex + 1) % pins.length;
             cycleTimer = setTimeout(advanceCycle, 2000);
@@ -327,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const scheduleResume = (fromPin) => {
             clearResume();
-            if (isBotOrAudit || reducedMotion()) return;
+            if (isBotOrAudit) return;
             const idx = pins.indexOf(fromPin);
             if (idx >= 0) currentIndex = (idx + 1) % pins.length;
             resumeTimer = setTimeout(() => {
@@ -372,9 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        if (reducedMotion()) {
-            setActiveCountry(0);
-        } else if (!isBotOrAudit) {
+        if (!isBotOrAudit) {
             if ('IntersectionObserver' in window && mapWrapper) {
                 const mapObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
@@ -385,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             stopCycle();
                         }
                     });
-                }, { threshold: 0.2 });
+                }, { threshold: 0.01 });
                 mapObserver.observe(mapWrapper);
             } else {
                 isInView = true;
