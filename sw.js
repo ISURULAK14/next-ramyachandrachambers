@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgchambers-v23.1.0';
+const CACHE_NAME = 'rgchambers-v23.4.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -22,7 +22,7 @@ const PRECACHE_ASSETS = [
   '/js/frosted-glass-bg.min.js?v=16.0.0',
   '/assets/fonts/cormorant-garamond-latin.woff2',
   '/assets/fonts/cormorant-garamond-italic-latin.woff2',
-  '/assets/fonts/montserrat-latin.woff2',
+  '/assets/fonts/plus-jakarta-sans-latin.woff2',
   '/searchlogo.svg',
   '/favicon.ico',
   '/favicon-32x32.png',
@@ -60,12 +60,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Ignore analytics and chrome-extension
-  if (url.origin !== self.location.origin) {
-    if (url.hostname.includes('google-analytics') || url.hostname.includes('googletagmanager')) {
-      return;
-    }
-  }
+  if (url.origin !== self.location.origin) return;
 
   // Network-First for HTML navigation
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {

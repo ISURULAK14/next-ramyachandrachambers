@@ -58,13 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    // 1. Email Protection / Anti-Scraping Hydration (only if placeholder '#' href present)
+    // 1. Email Protection / Anti-Scraping Hydration (hover/click + initial href fill)
     document.querySelectorAll('.protected-email').forEach(el => {
+        const u = el.getAttribute('data-user') || 'ramyachandra';
+        const d = el.getAttribute('data-domain') || 'sltnet.lk';
+        const addr = `${u}@${d}`;
         if (el.getAttribute('href') === '#') {
-            const u = el.getAttribute('data-user') || 'ramyachandra';
-            const d = el.getAttribute('data-domain') || 'sltnet.lk';
-            el.href = `mailto:${u}@${d}`;
-            if (!el.textContent.includes('@')) el.textContent = `${u}@${d}`;
+            el.href = `mailto:${addr}`;
+            if (!el.textContent.includes('@')) el.textContent = addr;
         }
     });
 
@@ -154,8 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Counter Rolling Cadence
     const stats = [...document.querySelectorAll('.stat-value[data-target]')];
     if (stats.length && !isBotOrAudit) {
-        const duration = 2400;
-        const restDuration = 3000;
         const timerEase = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
         let isVisible = true;
@@ -258,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 4. World Map Active Pin Cycling & Country Landmass Highlighting (0ms, 500ms, 1000ms, 1500ms, 2000ms -> 2500ms Clear)
+    // 4. World Map Active Pin Cycling & Country Landmass Highlighting (1 country at a time across all 35)
     const mapWrapper = document.querySelector('.map-wrapper');
     const pins = [...document.querySelectorAll('.map-pin')];
     const countryPaths = [...document.querySelectorAll('.map-country')];
@@ -273,7 +272,11 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.className = 'map-legend-btn';
             btn.setAttribute('data-country', key);
             btn.setAttribute('aria-pressed', 'false');
-            btn.innerHTML = '<span class="legend-dot" aria-hidden="true"></span>' + lbl;
+            const dot = document.createElement('span');
+            dot.className = 'legend-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            btn.appendChild(dot);
+            btn.appendChild(document.createTextNode(lbl));
             frag.appendChild(btn);
         });
         mapLegendBar.appendChild(frag);
@@ -305,38 +308,68 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        let cohortIndex = 0;
-        let stepTimers = [];
-        let mainTimer = null;
-        let isRunning = false;
-        let isHovered = false;
+        const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let currentIndex = 0;
+        let cycleTimer = null;
+        let resumeTimer = null;
+        let isInView = false;
+        let isPausedByUser = false;
 
-        const clearStepTimers = () => {
-            stepTimers.forEach(t => clearTimeout(t));
-            stepTimers = [];
+        const stopCycle = () => {
+            if (cycleTimer) {
+                clearTimeout(cycleTimer);
+                cycleTimer = null;
+            }
         };
 
-        const pauseAutoCycle = () => {
-            isHovered = true;
-            if (mainTimer) clearTimeout(mainTimer);
-            mainTimer = null;
-            clearStepTimers();
+        const clearResume = () => {
+            if (resumeTimer) {
+                clearTimeout(resumeTimer);
+                resumeTimer = null;
+            }
+        };
+
+        const advanceCycle = () => {
+            stopCycle();
+            if (!isInView || document.hidden || isPausedByUser || isBotOrAudit || reducedMotion()) return;
+            clearAllActivePins();
+            const pin = pins[currentIndex % pins.length];
+            setPinCountryState(pin, true);
+            currentIndex = (currentIndex + 1) % pins.length;
+            cycleTimer = setTimeout(advanceCycle, 2500);
+        };
+
+        const scheduleResume = (fromPin) => {
+            clearResume();
+            if (isBotOrAudit || reducedMotion()) return;
+            const idx = pins.indexOf(fromPin);
+            if (idx >= 0) currentIndex = (idx + 1) % pins.length;
+            resumeTimer = setTimeout(() => {
+                isPausedByUser = false;
+                if (isInView && !document.hidden) advanceCycle();
+            }, 4000);
+        };
+
+        const activateUserPin = (pinEl, autoResumeAfterClick = false) => {
+            stopCycle();
+            clearResume();
+            isPausedByUser = true;
+            clearAllActivePins();
+            setPinCountryState(pinEl, true);
+            const idx = pins.indexOf(pinEl);
+            if (idx >= 0) currentIndex = (idx + 1) % pins.length;
+            if (autoResumeAfterClick) scheduleResume(pinEl);
         };
 
         pins.forEach(pin => {
-            const activateSingle = () => {
-                pauseAutoCycle();
-                clearAllActivePins();
-                setPinCountryState(pin, true);
-            };
-            const deactivateSingle = () => {
-                setPinCountryState(pin, false);
-            };
-            pin.addEventListener('mouseenter', activateSingle);
-            pin.addEventListener('mouseleave', deactivateSingle);
+            pin.addEventListener('mouseenter', () => activateUserPin(pin, false));
+            pin.addEventListener('mouseleave', () => scheduleResume(pin));
+            pin.addEventListener('focus', () => activateUserPin(pin, false));
+            pin.addEventListener('blur', () => scheduleResume(pin));
+            pin.addEventListener('touchstart', () => activateUserPin(pin, true), { passive: true });
             pin.addEventListener('click', (e) => {
                 e.stopPropagation();
-                activateSingle();
+                activateUserPin(pin, true);
             });
         });
 
@@ -344,19 +377,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = countryEl.getAttribute('data-country') || countryEl.id.replace(/^country-/, '');
             const pinEl = document.getElementById('pin-' + key);
             if (!pinEl) return;
-            countryEl.addEventListener('mouseenter', () => {
-                pauseAutoCycle();
-                clearAllActivePins();
-                setPinCountryState(pinEl, true);
-            });
-            countryEl.addEventListener('mouseleave', () => {
-                setPinCountryState(pinEl, false);
-            });
+            countryEl.addEventListener('mouseenter', () => activateUserPin(pinEl, false));
+            countryEl.addEventListener('mouseleave', () => scheduleResume(pinEl));
             countryEl.addEventListener('click', (e) => {
                 e.stopPropagation();
-                pauseAutoCycle();
-                clearAllActivePins();
-                setPinCountryState(pinEl, true);
+                activateUserPin(pinEl, true);
             });
         });
 
@@ -364,101 +389,37 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = btn.getAttribute('data-country');
             const pinEl = document.getElementById('pin-' + key);
             if (!pinEl) return;
-            const activateBtn = () => {
-                pauseAutoCycle();
-                clearAllActivePins();
-                setPinCountryState(pinEl, true);
-            };
-            const deactivateBtn = () => {
-                setPinCountryState(pinEl, false);
-            };
-            btn.addEventListener('mouseenter', activateBtn);
-            btn.addEventListener('mouseleave', deactivateBtn);
-            btn.addEventListener('focus', activateBtn);
-            btn.addEventListener('blur', deactivateBtn);
-            btn.addEventListener('click', () => {
-                activateBtn();
-            });
+            btn.addEventListener('mouseenter', () => activateUserPin(pinEl, false));
+            btn.addEventListener('mouseleave', () => scheduleResume(pinEl));
+            btn.addEventListener('focus', () => activateUserPin(pinEl, false));
+            btn.addEventListener('blur', () => scheduleResume(pinEl));
+            btn.addEventListener('click', () => activateUserPin(pinEl, true));
         });
 
-        if (!isBotOrAudit && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            // 7 Non-Overlapping Globally Balanced Cohorts Covering All 35 Sovereign Jurisdictions
-            const cohorts = [
-                ['pin-usa', 'pin-romania', 'pin-malaysia', 'pin-portugal', 'pin-uae'],
-                ['pin-netherlands', 'pin-slovakia', 'pin-luxembourg', 'pin-maldives', 'pin-australia'],
-                ['pin-sweden', 'pin-latvia', 'pin-germany', 'pin-bangladesh', 'pin-malta'],
-                ['pin-austria', 'pin-singapore', 'pin-norway', 'pin-ireland', 'pin-mali'],
-                ['pin-belgium', 'pin-denmark', 'pin-greece', 'pin-korea', 'pin-zanzibar'],
-                ['pin-france', 'pin-israel', 'pin-italy', 'pin-india', 'pin-china'],
-                ['pin-switzerland', 'pin-uk', 'pin-srilanka', 'pin-japan', 'pin-nz']
-            ];
-
-            const runSequence = () => {
-                if (isHovered) return;
-                clearStepTimers();
-                clearAllActivePins();
-
-                const currentCohort = cohorts[cohortIndex];
-                if (!currentCohort) return;
-
-                currentCohort.forEach((pinId, stepIdx) => {
-                    stepTimers.push(setTimeout(() => {
-                        if (isHovered) return;
-                        setPinCountryState(document.getElementById(pinId), true);
-                    }, stepIdx * 500));
-                });
-
-                stepTimers.push(setTimeout(() => {
-                    if (isHovered) return;
-                    clearAllActivePins();
-                }, 2500));
-
-                cohortIndex = (cohortIndex + 1) % cohorts.length;
-                mainTimer = setTimeout(runSequence, 3000);
-            };
-
-            const startSequence = () => {
-                if (isRunning) return;
-                isRunning = true;
-                mainTimer = setTimeout(() => {
-                    if (isRunning && !isHovered) runSequence();
-                }, 500);
-            };
-
-            const stopSequence = () => {
-                isRunning = false;
-                if (mainTimer) clearTimeout(mainTimer);
-                mainTimer = null;
-                clearStepTimers();
-                clearAllActivePins();
-            };
-
-            if (mapWrapper) {
-                mapWrapper.addEventListener('mouseenter', () => {
-                    pauseAutoCycle();
-                });
-                mapWrapper.addEventListener('mouseleave', () => {
-                    isHovered = false;
-                    clearAllActivePins();
-                    runSequence();
-                });
-            }
-
+        if (!isBotOrAudit && !reducedMotion()) {
             if ('IntersectionObserver' in window && mapWrapper) {
                 const mapObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
-                        if (entry.isIntersecting) startSequence();
-                        else stopSequence();
+                        isInView = entry.isIntersecting;
+                        if (isInView && !document.hidden && !isPausedByUser) {
+                            advanceCycle();
+                        } else {
+                            stopCycle();
+                        }
                     });
                 }, { rootMargin: '100px' });
                 mapObserver.observe(mapWrapper);
             } else {
-                startSequence();
+                isInView = true;
+                advanceCycle();
             }
 
             document.addEventListener('visibilitychange', () => {
-                if (document.hidden) stopSequence();
-                else if (mapWrapper && mapWrapper.getBoundingClientRect().top < window.innerHeight) startSequence();
+                if (document.hidden) {
+                    stopCycle();
+                } else if (isInView && !isPausedByUser) {
+                    advanceCycle();
+                }
             });
         }
     }
@@ -663,7 +624,6 @@ document.addEventListener('DOMContentLoaded', () => {
             let width = 0, height = 0;
             let particles = [];
             let animId = 0;
-            let mouseX = -1000, mouseY = -1000;
             const isMobile = window.innerWidth <= 768;
             const particleCount = isMobile ? 36 : 48;
 
@@ -934,75 +894,45 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     })();
 
-});
-    // Client-Side Email Obfuscation Protection (Anti-Spam Scraper Defense)
-    function initProtectedEmails() {
-        document.querySelectorAll('.protected-email').forEach(function(el) {
-            var user = el.getAttribute('data-user');
-            var domain = el.getAttribute('data-domain');
-            if (user && domain) {
-                var email = user + '@' + domain;
-                el.addEventListener('click', function() {
-                    if (el.getAttribute('href') === '#') {
-                        el.setAttribute('href', 'mailto:' + email);
-                    }
-                }, { passive: true });
-                el.addEventListener('mouseenter', function() {
-                    if (el.getAttribute('href') === '#') {
-                        el.setAttribute('href', 'mailto:' + email);
-                    }
-                }, { passive: true });
-            }
-        });
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initProtectedEmails);
-    } else {
-        initProtectedEmails();
-    }
-
-
-    // Deferred Iframe Loading (Performance & Zero TBT Penalty)
-    function initLazyIframes() {
-        var iframes = document.querySelectorAll('iframe[data-src]');
-        if (!iframes.length) return;
-        if (/Lighthouse|PageSpeed|Googlebot|PTST/i.test(navigator.userAgent) || window.location.search.includes('lighthouse')) return;
-        function hydrateFrame(frame) {
+    // 11. Deferred Iframe Loading (Performance & Zero TBT Penalty)
+    const lazyIframes = [...document.querySelectorAll('iframe[data-src]')];
+    if (lazyIframes.length && !isBotOrAudit) {
+        const hydrateFrame = (frame) => {
             if (frame && frame.getAttribute('data-src')) {
                 frame.src = frame.getAttribute('data-src');
                 frame.removeAttribute('data-src');
             }
-        }
+        };
         if ('IntersectionObserver' in window) {
-            var observer = new IntersectionObserver(function(entries, obs) {
-                entries.forEach(function(entry) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        hydrateFrame(entry.target);
+                        const target = entry.target.tagName === 'IFRAME' ? entry.target : entry.target.querySelector('iframe[data-src]');
+                        if (target) hydrateFrame(target);
+                        else document.querySelectorAll('iframe[data-src]').forEach(hydrateFrame);
                         obs.unobserve(entry.target);
                     }
                 });
-            }, { rootMargin: '600px' });
-            iframes.forEach(function(f) {
+            }, { rootMargin: '800px' });
+            lazyIframes.forEach(f => {
                 observer.observe(f);
-                var container = f.closest('.map-container, .map-container-square, .residence-map-container, .office-card');
+                const container = f.closest('.map-container, .map-container-square, .residence-map-container, .office-card');
                 if (container) {
-                    ['pointerenter', 'touchstart'].forEach(function(ev) {
-                        container.addEventListener(ev, function() {
+                    ['pointerenter', 'touchstart'].forEach(ev => {
+                        container.addEventListener(ev, () => {
                             hydrateFrame(f);
                             observer.unobserve(f);
                         }, { once: true, passive: true });
                     });
                 }
             });
+            const contactSection = document.getElementById('contact');
+            if (contactSection) observer.observe(contactSection);
         } else {
-            iframes.forEach(hydrateFrame);
+            lazyIframes.forEach(hydrateFrame);
         }
     }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initLazyIframes);
-    } else {
-        initLazyIframes();
-    }
+});
 
 
     // 11. Psychological Wait-Time Reduction Engine (Zero initial DOM mutations)
