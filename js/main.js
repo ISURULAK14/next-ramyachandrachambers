@@ -331,27 +331,26 @@ document.addEventListener('DOMContentLoaded', () => {
             ['denmark', 'netherlands', 'malta', 'italy', 'greece']
         ].map(group => group.map(k => document.getElementById('pin-' + k)).filter(Boolean)).filter(g => g.length);
 
-        const activatePinsList = (pinList) => {
-            clearAllActivePins();
-            flightArcs.forEach(a => a.setAttribute('d', ''));
-            pinList.forEach((pinEl, i) => {
-                updatePillPlacement(pinEl);
-                pinEl.classList.add('active', 'is-active');
-                pinEl.setAttribute('aria-current', 'true');
-                const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
-                const countryEl = document.getElementById('country-' + key);
-                if (countryEl) countryEl.classList.add('country-active', 'is-lit');
-                if (flightArcs[i]) flightArcs[i].setAttribute('d', buildFlightArcD(pinEl));
-            });
+        const activateSingleInCohort = (pinEl, slotIdx) => {
+            updatePillPlacement(pinEl);
+            pinEl.classList.add('active', 'is-active');
+            pinEl.setAttribute('aria-current', 'true');
+            const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
+            const countryEl = document.getElementById('country-' + key);
+            if (countryEl) countryEl.classList.add('country-active', 'is-lit');
+            if (flightArcs[slotIdx]) flightArcs[slotIdx].setAttribute('d', buildFlightArcD(pinEl));
         };
 
         const setActiveCountry = (index) => {
             const safeIdx = ((index % pins.length) + pins.length) % pins.length;
-            if (pins[safeIdx]) activatePinsList([pins[safeIdx]]);
+            clearAllActivePins();
+            flightArcs.forEach(a => a.setAttribute('d', ''));
+            if (pins[safeIdx]) activateSingleInCohort(pins[safeIdx], 0);
         };
 
         const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let currentIndex = 0;
+        let cohortIndex = 0;
+        let stepInCohort = 0;
         let cycleTimer = null;
         let resumeTimer = null;
         let isInView = false;
@@ -374,21 +373,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const advanceCycle = () => {
             stopCycle();
             if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
-            if (cohorts.length) {
-                activatePinsList(cohorts[currentIndex % cohorts.length]);
-                currentIndex = (currentIndex + 1) % cohorts.length;
-            } else {
-                setActiveCountry(currentIndex);
-                currentIndex = (currentIndex + 1) % pins.length;
+            const cohort = cohorts[cohortIndex % cohorts.length] || [];
+            if (!cohort.length) return;
+            if (stepInCohort === 0) {
+                clearAllActivePins();
+                flightArcs.forEach(a => a.setAttribute('d', ''));
             }
-            cycleTimer = setTimeout(advanceCycle, 1500);
+            const pinEl = cohort[stepInCohort];
+            if (pinEl) activateSingleInCohort(pinEl, stepInCohort);
+            stepInCohort++;
+            let delay = 700;
+            if (stepInCohort >= cohort.length) {
+                stepInCohort = 0;
+                cohortIndex = (cohortIndex + 1) % cohorts.length;
+                delay = 1500;
+            }
+            cycleTimer = setTimeout(advanceCycle, delay);
         };
 
         const scheduleResume = (fromPin) => {
             clearResume();
             if (isBotOrAudit) return;
-            const idx = pins.indexOf(fromPin);
-            if (idx >= 0) currentIndex = (idx + 1) % pins.length;
+            const cIdx = cohorts.findIndex(g => g.includes(fromPin));
+            if (cIdx >= 0) {
+                cohortIndex = (cIdx + 1) % cohorts.length;
+                stepInCohort = 0;
+            }
             resumeTimer = setTimeout(() => {
                 isPausedByUser = false;
                 if (isInView && !document.hidden) advanceCycle();
@@ -400,10 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clearResume();
             isPausedByUser = true;
             const idx = pins.indexOf(pinEl);
-            if (idx >= 0) {
-                setActiveCountry(idx);
-                currentIndex = (idx + 1) % pins.length;
-            }
+            if (idx >= 0) setActiveCountry(idx);
             if (autoResumeAfterClick) scheduleResume(pinEl);
         };
 
