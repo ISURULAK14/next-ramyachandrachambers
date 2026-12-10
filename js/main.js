@@ -250,11 +250,34 @@ document.addEventListener('DOMContentLoaded', () => {
                         stopCycle();
                     }
                 });
-            }, { threshold: 0.05, rootMargin: '50px' });
+            }, { threshold: 0.05, rootMargin: '1600px' });
             statsObserver.observe(statsBanner);
         } else {
             cycleTimeout = setTimeout(runCountCycle, 5500);
         }
+    }
+
+    
+    // 1b. Hero KPI Stat Count-Up Animation (single-node in-place, zero DOM duplication)
+    const statEls = [...document.querySelectorAll('.banner-stats .stat-value')];
+    if (statEls.length && !isBotOrAudit) {
+        statEls.forEach(el => {
+            const raw = el.textContent.trim();
+            const m = raw.match(/^(\d+)(.*)$/);
+            if (!m) return;
+            const target = parseInt(m[1], 10);
+            const suffix = m[2] || '';
+            const dur = 1100;
+            const start = performance.now();
+            const tick = (now) => {
+                const p = Math.min(1, (now - start) / dur);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.max(1, Math.round(target * eased)) + suffix;
+                if (p < 1) requestAnimationFrame(tick);
+                else el.textContent = target + suffix;
+            };
+            requestAnimationFrame(tick);
+        });
     }
 
     // 4. World Map Active Pin Cycling & Country Landmass Highlighting (1 country at a time across all 35)
@@ -603,7 +626,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             observer.unobserve(entry.target);
                         }
                     });
-                }, { rootMargin: '0px 0px -20px 0px', threshold: 0.05 });
+                }, { rootMargin: '1600px', threshold: 0.05 });
                 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
             } else {
                 document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
@@ -955,7 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         obs.unobserve(entry.target);
                     }
                 });
-            }, { rootMargin: '800px' });
+            }, { rootMargin: '1600px' });
             lazyIframes.forEach(f => {
                 observer.observe(f);
                 const container = f.closest('.map-container, .map-container-square, .residence-map-container, .office-card');
