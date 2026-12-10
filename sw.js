@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgchambers-v24.7.0';
+const CACHE_NAME = 'rgchambers-v24.8.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -13,6 +13,7 @@ const PRECACHE_ASSETS = [
   '/land-partition-law-procedure-sri-lanka.html',
   '/foreign-investment-property-acquisition-sri-lanka.html',
   '/last-will-testamentary-probate-sri-lanka.html',
+  '/sri-lanka-stamp-duty-calculator.html',
   '/privacy-policy.html',
   '/terms-of-engagement.html',
   '/css/style.min.css',
