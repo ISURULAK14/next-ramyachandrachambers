@@ -2742,3 +2742,375 @@ html:not(.rg-anchored) #practice-areas{content-visibility:auto;contain-intrinsic
 
 /* Accessible Header Dropdowns */
 .nav-dropdown{position:relative}.nav-dropdown-toggle{background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:0}.nav-dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:260px;background:rgba(12,18,16,.96);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px;margin-top:8px;list-style:none;z-index:1000;box-shadow:0 12px 32px rgba(0,0,0,.45)}.nav-dropdown.open>.nav-dropdown-menu,.nav-dropdown:hover>.nav-dropdown-menu,.nav-dropdown:focus-within>.nav-dropdown-menu{display:block}.nav-dropdown-menu li{margin:0}.nav-dropdown-menu a{display:block;padding:10px 12px;color:#e8efe9;text-decoration:none;border-radius:8px;font-size:.9rem;line-height:1.35;min-height:44px;display:flex;align-items:center}.nav-dropdown-menu a:hover,.nav-dropdown-menu a:focus-visible{background:rgba(255,255,255,.1);color:#fff}@media (max-width:960px){.nav-dropdown-menu{position:static;margin-top:4px;box-shadow:none;background:rgba(255,255,255,.04)}}
+
+/* Editorial World Map Redesign — Emerald & Gold Liquid Glass */
+.map-wrapper {
+  background: radial-gradient(ellipse at 50% 42%, #0a261c 0%, #061812 58%, #04100c 100%) !important;
+  border: 1px solid rgba(212, 175, 106, 0.24) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 200, 121, 0.14) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+.map-wrapper::before {
+  background: radial-gradient(ellipse at 50% 0%, rgba(242, 200, 121, 0.06) 0%, transparent 62%) !important;
+}
+.map-graticule line {
+  stroke: rgba(212, 175, 106, 0.055);
+  stroke-width: 1;
+}
+.map-base-lands path {
+  fill: #103226 !important;
+  stroke: rgba(212, 175, 106, 0.18) !important;
+  stroke-width: 0.55 !important;
+  vector-effect: non-scaling-stroke;
+}
+.map-country {
+  fill: #133a2c !important;
+  stroke: rgba(212, 175, 106, 0.24) !important;
+  stroke-width: 0.55 !important;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: fill 420ms cubic-bezier(0.22, 1, 0.36, 1), stroke 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.map-country:hover {
+  fill: #1b4d3b !important;
+}
+.map-country.map-country-micro {
+  stroke: rgba(212, 175, 106, 0.42) !important;
+  stroke-width: 14 !important;
+  vector-effect: none !important;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+.map-country.is-lit,
+.map-country.country-active,
+.map-country.is-lit:hover {
+  fill: #f2c879 !important;
+  stroke: #fae3ad !important;
+  stroke-width: 0.9 !important;
+  filter: none !important;
+}
+.map-country.map-country-micro.is-lit,
+.map-country.map-country-micro.country-active,
+.map-country.map-country-micro.is-lit:hover {
+  fill: #f2c879 !important;
+  stroke: #fae3ad !important;
+  stroke-width: 24 !important;
+  vector-effect: none !important;
+  paint-order: stroke fill;
+  filter: none !important;
+}
+.map-origin-dot {
+  fill: #fae3ad;
+  stroke: #061812;
+  stroke-width: 1.5;
+}
+.map-origin-halo {
+  stroke: rgba(242, 200, 121, 0.45);
+  stroke-width: 1;
+}
+.map-arc {
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+.map-arc.is-drawing {
+  opacity: 1;
+}
+
+@keyframes rg-beacon-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.map-pin {
+  position: absolute !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, rgba(212, 175, 106, 0.72) 0 3px, transparent 3.4px) !important;
+  box-shadow: none !important;
+  transform: translate(-50%, -50%) !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+  z-index: 12 !important;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.map-pin::before,
+.map-pin::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(242, 200, 121, 0.72) !important;
+  transform: translate(-50%, -50%) scale(1) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+.map-pin:hover,
+.map-pin:focus-visible,
+.map-pin.is-active,
+.map-pin.active {
+  background: radial-gradient(circle, #fae3ad 0 4px, rgba(242, 200, 121, 0.24) 4.6px, transparent 6px) !important;
+  box-shadow: none !important;
+  transform: translate(-50%, -50%) !important;
+  opacity: 1 !important;
+  z-index: 60 !important;
+}
+.map-pin.is-active::before,
+.map-pin.active::before {
+  animation: rg-beacon-ripple 2.2s ease-out infinite !important;
+}
+.map-pin.is-active::after,
+.map-pin.active::after {
+  animation: rg-beacon-ripple 2.2s ease-out 1.1s infinite !important;
+}
+.map-pin:focus-visible {
+  outline: 2px solid #fae3ad !important;
+  outline-offset: 2px !important;
+}
+
+.map-pin .pin-label {
+  position: absolute !important;
+  bottom: calc(100% + 4px) !important;
+  top: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translate(-50%, 6px) scale(0.96) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  background: rgba(5, 22, 16, 0.92) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(242, 200, 121, 0.48) !important;
+  color: #f9f5ea !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.map-pin .pin-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2c879;
+  flex-shrink: 0;
+}
+.map-pin.is-active .pin-label,
+.map-pin.active .pin-label,
+.map-pin:focus-visible .pin-label {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate(-50%, 0) scale(1) !important;
+  z-index: 200 !important;
+}
+.map-pin.flip-right .pin-label {
+  left: calc(100% + 4px) !important;
+  right: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translate(-6px, -50%) scale(0.96) !important;
+}
+.map-pin.flip-right.is-active .pin-label,
+.map-pin.flip-right.active .pin-label,
+.map-pin.flip-right:focus-visible .pin-label {
+  transform: translate(0, -50%) scale(1) !important;
+}
+.map-pin.flip-left .pin-label {
+  right: calc(100% + 4px) !important;
+  left: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translate(6px, -50%) scale(0.96) !important;
+}
+.map-pin.flip-left.is-active .pin-label,
+.map-pin.flip-left.active .pin-label,
+.map-pin.flip-left:focus-visible .pin-label {
+  transform: translate(0, -50%) scale(1) !important;
+}
+.map-pin.flip-bottom .pin-label {
+  top: calc(100% + 4px) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translate(-50%, -6px) scale(0.96) !important;
+}
+.map-pin.flip-bottom.is-active .pin-label,
+.map-pin.flip-bottom.active .pin-label,
+.map-pin.flip-bottom:focus-visible .pin-label {
+  transform: translate(-50%, 0) scale(1) !important;
+}
+.map-pin.flip-bottom.flip-right .pin-label {
+  left: calc(100% + 4px) !important;
+  right: auto !important;
+  top: calc(100% + 2px) !important;
+  bottom: auto !important;
+  transform: translate(0, 0) scale(1) !important;
+}
+.map-pin.flip-bottom.flip-left .pin-label {
+  right: calc(100% + 4px) !important;
+  left: auto !important;
+  top: calc(100% + 2px) !important;
+  bottom: auto !important;
+  transform: translate(0, 0) scale(1) !important;
+}
+
+.map-cycle-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(5, 22, 16, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(242, 200, 121, 0.36);
+  color: #f9f5ea;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 240ms ease, background-color 240ms ease;
+}
+.map-cycle-toggle:hover,
+.map-cycle-toggle:focus-visible {
+  background: rgba(10, 38, 28, 0.96);
+  border-color: rgba(242, 200, 121, 0.72);
+  outline: none;
+}
+.map-cycle-toggle:focus-visible {
+  outline: 2px solid #fae3ad;
+  outline-offset: 2px;
+}
+.map-cycle-icon {
+  color: #f2c879;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .map-pin .pin-label {
+    font-size: 0.66rem !important;
+    padding: 4px 8px !important;
+    gap: 4px !important;
+  }
+  .map-cycle-toggle {
+    right: 8px;
+    bottom: 8px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-country,
+  .map-pin,
+  .map-pin .pin-label,
+  .map-arc {
+    transition: none !important;
+  }
+  .map-pin.is-active::before,
+  .map-pin.active::before,
+  .map-pin.is-active::after,
+  .map-pin.active::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* Google Review Office Boxes — Pixel-Exact Same-Level Subgrid Alignment */
+.reviews-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.5rem !important;
+  align-items: stretch !important;
+}
+.reviews-grid > .review-card {
+  display: grid !important;
+  grid-template-rows: subgrid !important;
+  grid-row: span 3 !important;
+  row-gap: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+.reviews-grid > .review-card:hover {
+  transform: none !important;
+}
+@supports not (grid-template-rows: subgrid) {
+  .reviews-grid > .review-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+  }
+}
+.reviews-grid > .review-card > .google-review-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  align-self: stretch !important;
+  margin-bottom: 1rem !important;
+}
+.reviews-grid > .review-card > .google-reviews-carousel {
+  min-height: 310px !important;
+  align-self: stretch !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+}
+.reviews-grid > .review-card > .carousel-nav {
+  align-self: end !important;
+  margin-top: 0 !important;
+}
+@media (max-width: 900px) {
+  .reviews-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .reviews-grid > .review-card {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-row: auto !important;
+    grid-template-rows: none !important;
+    height: auto !important;
+    min-height: auto !important;
+  }
+  .reviews-grid > .review-card > .google-reviews-carousel {
+    min-height: 280px !important;
+  }
+}

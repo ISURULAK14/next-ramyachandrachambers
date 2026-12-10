@@ -280,22 +280,53 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. World Map Active Pin Cycling & Country Landmass Highlighting (1 country at a time across all 35)
+    // 4. World Map Single-Active Auto-Cycling Showcase, Geodesic Arc & Pause/Play Control
     const mapWrapper = document.querySelector('.map-wrapper');
     const pins = [...document.querySelectorAll('.map-pin')];
     const countryPaths = [...document.querySelectorAll('.map-country')];
+    const geodesicArc = document.getElementById('map-geodesic-arc');
+    const cycleToggleBtn = document.getElementById('map-cycle-toggle');
     if (pins.length) {
+        const SVG_W = 4378.13;
+        const SVG_H = 2434.94;
+        const ORIGIN_X = 3144;
+        const ORIGIN_Y = 1273;
+        const CYCLE_MS = 2600;
+        const RESUME_MS = 4000;
+
+        const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         const updatePillPlacement = (pinEl) => {
             pinEl.classList.remove('flip-left', 'flip-right', 'flip-bottom');
             if (!mapWrapper) return;
-            const mapRect = mapWrapper.getBoundingClientRect();
-            const pinRect = pinEl.getBoundingClientRect();
-            if (!mapRect.width || !mapRect.height) return;
-            const xPct = ((pinRect.left + pinRect.width / 2 - mapRect.left) / mapRect.width) * 100;
-            const yPct = ((pinRect.top + pinRect.height / 2 - mapRect.top) / mapRect.height) * 100;
-            if (xPct < 24) pinEl.classList.add('flip-right');
-            else if (xPct > 72) pinEl.classList.add('flip-left');
-            if (yPct < 24) pinEl.classList.add('flip-bottom');
+            const xPct = parseFloat(pinEl.style.left) || 50;
+            const yPct = parseFloat(pinEl.style.top) || 50;
+            const isNarrow = mapWrapper.clientWidth < 520;
+            if (xPct < (isNarrow ? 30 : 22)) pinEl.classList.add('flip-right');
+            else if (xPct > (isNarrow ? 68 : 76)) pinEl.classList.add('flip-left');
+            if (yPct < (isNarrow ? 26 : 22)) pinEl.classList.add('flip-bottom');
+        };
+
+        const clampActivePillInsideMap = (pinEl) => {
+            if (!mapWrapper) return;
+            const label = pinEl.querySelector('.pin-label');
+            if (!label) return;
+            const mr = mapWrapper.getBoundingClientRect();
+            const lr = label.getBoundingClientRect();
+            if (!mr.width || !lr.width) return;
+            if (lr.right > mr.right - 4) {
+                pinEl.classList.remove('flip-right');
+                pinEl.classList.add('flip-left');
+            } else if (lr.left < mr.left + 4) {
+                pinEl.classList.remove('flip-left');
+                pinEl.classList.add('flip-right');
+            }
+            const lr2 = label.getBoundingClientRect();
+            if (lr2.top < mr.top + 4) {
+                pinEl.classList.add('flip-bottom');
+            } else if (lr2.bottom > mr.bottom - 4) {
+                pinEl.classList.remove('flip-bottom');
+            }
         };
 
         const clearAllActivePins = () => {
@@ -306,78 +337,63 @@ document.addEventListener('DOMContentLoaded', () => {
             countryPaths.forEach(c => c.classList.remove('country-active', 'is-lit'));
         };
 
-        const sriPin = document.getElementById('pin-srilanka');
-        const flightArcs = [];
-        if (mapWrapper && sriPin) {
-            const svgNS = 'http://www.w3.org/2000/svg';
-            const flightSvg = document.createElementNS(svgNS, 'svg');
-            flightSvg.setAttribute('class', 'map-flight-overlay');
-            flightSvg.setAttribute('viewBox', '0 0 1000 500');
-            flightSvg.setAttribute('preserveAspectRatio', 'none');
-            flightSvg.setAttribute('aria-hidden', 'true');
-            for (let i = 0; i < 5; i++) {
-                const p = document.createElementNS(svgNS, 'path');
-                p.setAttribute('class', 'flight-arc');
-                flightSvg.appendChild(p);
-                flightArcs.push(p);
-            }
-            mapWrapper.appendChild(flightSvg);
-        }
-
-        const buildFlightArcD = (pinEl) => {
-            if (!sriPin || !mapWrapper) return '';
+        const updateGeodesicArc = (pinEl) => {
+            if (!geodesicArc) return;
             const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
-            if (key === 'srilanka') return '';
-            const mr = mapWrapper.getBoundingClientRect();
-            const sr = sriPin.getBoundingClientRect();
-            const pr = pinEl.getBoundingClientRect();
-            if (!mr.width || !mr.height) return '';
-            // Path starts at foreign country (x1, y1) and travels TO Sri Lanka (x2, y2)
-            const x1 = ((pr.left + pr.width / 2 - mr.left) / mr.width) * 1000;
-            const y1 = ((pr.top + pr.height / 2 - mr.top) / mr.height) * 500;
-            const x2 = ((sr.left + sr.width / 2 - mr.left) / mr.width) * 1000;
-            const y2 = ((sr.top + sr.height / 2 - mr.top) / mr.height) * 500;
-            const dist = Math.hypot(x2 - x1, y2 - y1);
-            const cx = (x1 + x2) / 2;
-            const cy = Math.max(12, Math.min(y1, y2) - Math.min(130, dist * 0.28));
-            return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+            let d = '';
+            if (key === 'srilanka') {
+                d = `M ${ORIGIN_X - 26} ${ORIGIN_Y} A 26 26 0 1 1 ${ORIGIN_X + 26} ${ORIGIN_Y} A 26 26 0 1 1 ${ORIGIN_X - 26} ${ORIGIN_Y}`;
+            } else {
+                const xPct = parseFloat(pinEl.style.left) || 50;
+                const yPct = parseFloat(pinEl.style.top) || 50;
+                const tx = (xPct / 100) * SVG_W;
+                const ty = (yPct / 100) * SVG_H;
+                const dist = Math.hypot(tx - ORIGIN_X, ty - ORIGIN_Y);
+                const cx = (ORIGIN_X + tx) / 2;
+                const cy = Math.max(90, Math.min(ORIGIN_Y, ty) - Math.min(580, dist * 0.28));
+                d = `M ${ORIGIN_X.toFixed(1)} ${ORIGIN_Y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+            }
+            geodesicArc.classList.remove('is-drawing');
+            geodesicArc.setAttribute('d', d);
+            if (reducedMotion()) {
+                geodesicArc.style.transition = 'none';
+                geodesicArc.style.strokeDasharray = 'none';
+                geodesicArc.style.strokeDashoffset = '0';
+                geodesicArc.classList.add('is-drawing');
+                return;
+            }
+            const len = typeof geodesicArc.getTotalLength === 'function' ? geodesicArc.getTotalLength() : 1200;
+            geodesicArc.style.transition = 'none';
+            geodesicArc.style.strokeDasharray = `${len}`;
+            geodesicArc.style.strokeDashoffset = `${len}`;
+            void geodesicArc.getBoundingClientRect();
+            geodesicArc.style.transition = 'stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+            geodesicArc.style.strokeDashoffset = '0';
+            geodesicArc.classList.add('is-drawing');
         };
 
-        // 7 geographically dispersed cohorts of 5 countries (zero adjacent European overlap)
-        const cohorts = [
-            ['usa', 'uk', 'slovakia', 'india', 'australia'],
-            ['mali', 'portugal', 'austria', 'china', 'nz'],
-            ['ireland', 'france', 'romania', 'maldives', 'japan'],
-            ['norway', 'switzerland', 'uae', 'singapore', 'korea'],
-            ['sweden', 'luxembourg', 'israel', 'bangladesh', 'malaysia'],
-            ['latvia', 'belgium', 'zanzibar', 'srilanka', 'germany'],
-            ['denmark', 'netherlands', 'malta', 'italy', 'greece']
-        ].map(group => group.map(k => document.getElementById('pin-' + k)).filter(Boolean)).filter(g => g.length);
+        let activeIndex = 0;
+        let cycleTimer = null;
+        let resumeTimer = null;
+        let isInView = false;
+        let isPausedByHover = false;
+        let isManuallyPaused = false;
 
-        const activateSingleInCohort = (pinEl, slotIdx) => {
+        const setActiveCountry = (index) => {
+            const safeIdx = ((index % pins.length) + pins.length) % pins.length;
+            activeIndex = safeIdx;
+            clearAllActivePins();
+            const pinEl = pins[safeIdx];
+            if (!pinEl) return;
             updatePillPlacement(pinEl);
             pinEl.classList.add('active', 'is-active');
             pinEl.setAttribute('aria-current', 'true');
             const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
             const countryEl = document.getElementById('country-' + key);
             if (countryEl) countryEl.classList.add('country-active', 'is-lit');
-            if (flightArcs[slotIdx]) flightArcs[slotIdx].setAttribute('d', buildFlightArcD(pinEl));
+            updateGeodesicArc(pinEl);
+            clampActivePillInsideMap(pinEl);
         };
-
-        const setActiveCountry = (index) => {
-            const safeIdx = ((index % pins.length) + pins.length) % pins.length;
-            clearAllActivePins();
-            flightArcs.forEach(a => a.setAttribute('d', ''));
-            if (pins[safeIdx]) activateSingleInCohort(pins[safeIdx], 0);
-        };
-
-        const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let cohortIndex = 0;
-        let stepInCohort = 0;
-        let cycleTimer = null;
-        let resumeTimer = null;
-        let isInView = false;
-        let isPausedByUser = false;
 
         const stopCycle = () => {
             if (cycleTimer) {
@@ -393,55 +409,70 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const advanceCycle = () => {
+        const scheduleNext = () => {
             stopCycle();
-            if (!isInView || document.hidden || isPausedByUser || isBotOrAudit) return;
-            const cohort = cohorts[cohortIndex % cohorts.length] || [];
-            if (!cohort.length) return;
-            if (stepInCohort === 0) {
-                clearAllActivePins();
-                flightArcs.forEach(a => a.setAttribute('d', ''));
-            }
-            const pinEl = cohort[stepInCohort];
-            if (pinEl) activateSingleInCohort(pinEl, stepInCohort);
-            stepInCohort++;
-            let delay = 700;
-            if (stepInCohort >= cohort.length) {
-                stepInCohort = 0;
-                cohortIndex = (cohortIndex + 1) % cohorts.length;
-                delay = 1500;
-            }
-            cycleTimer = setTimeout(advanceCycle, delay);
+            if (!isInView || document.hidden || isPausedByHover || isManuallyPaused || isBotOrAudit || reducedMotion()) return;
+            cycleTimer = setTimeout(() => {
+                setActiveCountry(activeIndex + 1);
+                scheduleNext();
+            }, CYCLE_MS);
         };
 
-        const scheduleResume = (fromPin) => {
+        const startCycle = (immediateActivate = false) => {
+            if (isBotOrAudit || !isInView || document.hidden || isPausedByHover || isManuallyPaused) return;
+            if (immediateActivate) setActiveCountry(activeIndex);
+            if (!reducedMotion()) scheduleNext();
+        };
+
+        const scheduleResume = () => {
             clearResume();
-            if (isBotOrAudit) return;
-            const cIdx = cohorts.findIndex(g => g.includes(fromPin));
-            if (cIdx >= 0) {
-                cohortIndex = (cIdx + 1) % cohorts.length;
-                stepInCohort = 0;
-            }
+            if (isBotOrAudit || isManuallyPaused || reducedMotion()) return;
             resumeTimer = setTimeout(() => {
-                isPausedByUser = false;
-                if (isInView && !document.hidden) advanceCycle();
-            }, 4000);
+                isPausedByHover = false;
+                if (isInView && !document.hidden && !isManuallyPaused) {
+                    scheduleNext();
+                }
+            }, RESUME_MS);
         };
 
         const activateUserPin = (pinEl, autoResumeAfterClick = false) => {
             stopCycle();
             clearResume();
-            isPausedByUser = true;
+            isPausedByHover = true;
             const idx = pins.indexOf(pinEl);
             if (idx >= 0) setActiveCountry(idx);
-            if (autoResumeAfterClick) scheduleResume(pinEl);
+            if (autoResumeAfterClick) scheduleResume();
         };
+
+        if (cycleToggleBtn) {
+            const syncToggleUi = () => {
+                cycleToggleBtn.setAttribute('aria-pressed', String(isManuallyPaused));
+                cycleToggleBtn.setAttribute('aria-label', isManuallyPaused ? 'Resume country showcase cycle' : 'Pause country showcase cycle');
+                const iconEl = cycleToggleBtn.querySelector('.map-cycle-icon');
+                const labelEl = cycleToggleBtn.querySelector('.map-cycle-label');
+                if (iconEl) iconEl.textContent = isManuallyPaused ? '\u25B6' : '\u275A\u275A';
+                if (labelEl) labelEl.textContent = isManuallyPaused ? 'Resume' : 'Pause';
+            };
+            cycleToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isManuallyPaused = !isManuallyPaused;
+                clearResume();
+                if (isManuallyPaused) {
+                    stopCycle();
+                } else {
+                    isPausedByHover = false;
+                    scheduleNext();
+                }
+                syncToggleUi();
+            });
+            syncToggleUi();
+        }
 
         pins.forEach(pin => {
             pin.addEventListener('mouseenter', () => activateUserPin(pin, false));
-            pin.addEventListener('mouseleave', () => scheduleResume(pin));
+            pin.addEventListener('mouseleave', () => scheduleResume());
             pin.addEventListener('focus', () => activateUserPin(pin, false));
-            pin.addEventListener('blur', () => scheduleResume(pin));
+            pin.addEventListener('blur', () => scheduleResume());
             pin.addEventListener('touchstart', () => activateUserPin(pin, true), { passive: true });
             pin.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -454,36 +485,40 @@ document.addEventListener('DOMContentLoaded', () => {
             const pinEl = document.getElementById('pin-' + key);
             if (!pinEl) return;
             countryEl.addEventListener('mouseenter', () => activateUserPin(pinEl, false));
-            countryEl.addEventListener('mouseleave', () => scheduleResume(pinEl));
+            countryEl.addEventListener('mouseleave', () => scheduleResume());
             countryEl.addEventListener('click', (e) => {
                 e.stopPropagation();
                 activateUserPin(pinEl, true);
             });
         });
 
+        window.__rgMapSetActive = setActiveCountry;
+
         if (!isBotOrAudit) {
             if ('IntersectionObserver' in window && mapWrapper) {
+                let hasActivatedOnce = false;
                 const mapObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
                         isInView = entry.isIntersecting;
-                        if (isInView && !document.hidden && !isPausedByUser) {
-                            advanceCycle();
+                        if (isInView && !document.hidden && !isPausedByHover && !isManuallyPaused) {
+                            startCycle(!hasActivatedOnce);
+                            hasActivatedOnce = true;
                         } else {
                             stopCycle();
                         }
                     });
-                }, { threshold: 0.01 });
+                }, { threshold: 0.2 });
                 mapObserver.observe(mapWrapper);
             } else {
                 isInView = true;
-                advanceCycle();
+                startCycle(true);
             }
 
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) {
                     stopCycle();
-                } else if (isInView && !isPausedByUser) {
-                    advanceCycle();
+                } else if (isInView && !isPausedByHover && !isManuallyPaused) {
+                    scheduleNext();
                 }
             });
         }
