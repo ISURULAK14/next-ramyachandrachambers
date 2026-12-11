@@ -414,9 +414,11 @@ document.addEventListener('DOMContentLoaded',function(){
     btn.addEventListener('click',function(e){
       e.stopPropagation();
       var dd=btn.closest('.nav-dropdown');
+      document.documentElement.style.setProperty('--rg-dd-top',Math.round(btn.getBoundingClientRect().bottom+6)+'px');
       var open=dd.classList.toggle('open');
+      dd.classList.toggle('is-open',open);
       btn.setAttribute('aria-expanded',String(open));
-      document.querySelectorAll('.nav-dropdown').forEach(function(o){if(o!==dd){o.classList.remove('open');var b=o.querySelector('.nav-dropdown-toggle');if(b)b.setAttribute('aria-expanded','false');}});
+      document.querySelectorAll('.nav-dropdown').forEach(function(o){if(o!==dd){o.classList.remove('open','is-open');var b=o.querySelector('.nav-dropdown-toggle');if(b)b.setAttribute('aria-expanded','false');}});
     });
   });
   document.addEventListener('click',function(){document.querySelectorAll('.nav-dropdown.open').forEach(function(o){o.classList.remove('open');var b=o.querySelector('.nav-dropdown-toggle');if(b)b.setAttribute('aria-expanded','false');});});
