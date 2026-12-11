@@ -3129,7 +3129,7 @@ html:not(.rg-anchored) #practice-areas{content-visibility:auto;contain-intrinsic
 .nav-dropdown-toggle {
   background: none !important;
   border: 0 !important;
-  font: inherit !important;
+  
   color: inherit !important;
   cursor: pointer !important;
   display: inline-flex !important;
@@ -3363,4 +3363,44 @@ html:not(.rg-anchored) #practice-areas{content-visibility:auto;contain-intrinsic
   .hero-kicker { letter-spacing: 0.14em; font-size: 0.68rem; }
   .hero-actions { flex-direction: column; width: min(100%, 300px); }
   .hero-cta { width: 100%; }
+}
+/*RG_NAV_FONT_UNIFY*/
+/* Unified Navbar Typography & Baseline Alignment (Links + Dropdown Toggles) */
+.nav-links > li {
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+.nav-links .nav-link,
+.nav-links .nav-dropdown-toggle {
+  font-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.2 !important;
+  color: #f8fafc !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0.46rem 0.88rem !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+.nav-links .nav-link.active,
+.nav-links .nav-dropdown-toggle.active {
+  background: #e5c473 !important;
+  color: #051610 !important;
+  border-radius: 999px !important;
+}
+.nav-links .nav-link:hover,
+.nav-links .nav-dropdown-toggle:hover {
+  color: #fae3ad !important;
+}
+.nav-links .nav-link.active:hover,
+.nav-links .nav-dropdown-toggle.active:hover {
+  color: #051610 !important;
 }
