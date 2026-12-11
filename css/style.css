@@ -3240,8 +3240,8 @@ html:not(.rg-anchored) #practice-areas{content-visibility:auto;contain-intrinsic
 .hero-title.hero-title-stepped {
   font-family: 'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif !important;
   font-weight: 600 !important;
-  font-size: clamp(2.85rem, 6.2vw, 5.35rem) !important;
-  line-height: 1.06 !important;
+  font-size: clamp(3.35rem, 8.06vw, 6.95rem) !important;
+  line-height: 1.04 !important;
   letter-spacing: -0.015em !important;
   color: #faf8f2 !important;
   text-shadow: 0 12px 34px rgba(0, 0, 0, 0.45) !important;
