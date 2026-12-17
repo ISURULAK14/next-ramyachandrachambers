@@ -353,23 +353,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cy = Math.max(90, Math.min(ORIGIN_Y, ty) - Math.min(580, dist * 0.28));
                 d = `M ${ORIGIN_X.toFixed(1)} ${ORIGIN_Y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
             }
-            geodesicArc.classList.remove('is-drawing');
             geodesicArc.setAttribute('d', d);
-            if (reducedMotion()) {
-                geodesicArc.style.transition = 'none';
-                geodesicArc.style.strokeDasharray = 'none';
-                geodesicArc.style.strokeDashoffset = '0';
-                geodesicArc.classList.add('is-drawing');
-                return;
-            }
-            const len = typeof geodesicArc.getTotalLength === 'function' ? geodesicArc.getTotalLength() : 1200;
-            geodesicArc.style.transition = 'none';
-            geodesicArc.style.strokeDasharray = `${len}`;
-            geodesicArc.style.strokeDashoffset = `${len}`;
-            void geodesicArc.getBoundingClientRect();
-            geodesicArc.style.transition = 'stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)';
-            geodesicArc.style.strokeDashoffset = '0';
             geodesicArc.classList.add('is-drawing');
+            const allowMotion = !reducedMotion() || (mapWrapper && mapWrapper.classList.contains('map-force-motion'));
+            if (allowMotion && typeof geodesicArc.animate === 'function') {
+                const len = typeof geodesicArc.getTotalLength === 'function' ? geodesicArc.getTotalLength() : 1200;
+                geodesicArc.animate(
+                    [
+                        { strokeDasharray: `${len} ${len}`, strokeDashoffset: len, opacity: 0.15 },
+                        { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0, opacity: 0.95 }
+                    ],
+                    { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+                );
+            }
         };
 
         let activeIndex = 0;
@@ -411,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const scheduleNext = () => {
             stopCycle();
-            if (!isInView || document.hidden || isPausedByHover || isManuallyPaused || isBotOrAudit || reducedMotion()) return;
+            if (!isInView || document.hidden || isPausedByHover || isManuallyPaused || isBotOrAudit || (reducedMotion() && !(mapWrapper && mapWrapper.classList.contains('map-force-motion')))) return;
             cycleTimer = setTimeout(() => {
                 setActiveCountry(activeIndex + 1);
                 scheduleNext();
@@ -421,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startCycle = (immediateActivate = false) => {
             if (isBotOrAudit || !isInView || document.hidden || isPausedByHover || isManuallyPaused) return;
             if (immediateActivate) setActiveCountry(activeIndex);
-            if (!reducedMotion()) scheduleNext();
+            if (!reducedMotion() || (mapWrapper && mapWrapper.classList.contains('map-force-motion'))) scheduleNext();
         };
 
         const scheduleResume = () => {
@@ -461,6 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     stopCycle();
                 } else {
                     isPausedByHover = false;
+                    if (mapWrapper && reducedMotion()) mapWrapper.classList.add('map-force-motion');
                     scheduleNext();
                 }
                 syncToggleUi();
