@@ -18,14 +18,14 @@
   - Address: No. 33, Sri Dharmarama Mawatha, Fort (Court Road), Matara 81000, Southern Province, Sri Lanka.
   - Proximity: Adjacent to Matara District Court Complex and Land Registry.
   - Coordinates: 5.9449° N, 80.5438° E (ICBM: 5.9449, 80.5438; Geo-Region: LK-31).
-  - Telephone: +94 41 22 39 429
-  - Hours: Monday - Friday 08:00 - 17:00.
+  - Telephone: +94 41 223 9429
+  - Hours: Monday - Friday 08:00 - 17:00 IST (UTC+5:30).
 - **Branch Office (Kamburugamuwa / Mirissa Coast)**:
   - Address: Labima Road, Kamburugamuwa, Southern Province 81750, Sri Lanka.
   - Proximity: Convenient for coastal clients in Mirissa, Weligama, and Kotavila Combined Court Complex.
   - Coordinates: 5.9405° N, 80.4856° E (Geo-Region: LK-31).
-  - Telephone: +94 41 22 39 429 / +94 71 423 6429
-  - Hours: Monday - Friday 08:00 - 17:00.
+  - Telephone: +94 41 223 9429 / +94 71 423 6429
+  - Hours: Monday - Friday 08:00 - 17:00 IST (UTC+5:30).
 - **Courts Served**: Matara District Court, Matara Magistrate's Court, Southern Province High Court, Civil Appellate High Court, Kotavila Combined Court Complex, Galle, Tangalle, and Colombo appellate coordination.
 
 ## Core Practice Areas & Statutory Grounding
@@ -39,7 +39,7 @@
   - URL: [Notary Public Matara](https://ramyachandrachambers.com/notary-public-matara.html)
 - **Company Registration & Secretarial Practice (DRC / e-ROC)**:
   - Statutory basis: Companies Act No. 7 of 2007.
-  - Services: Private Limited (PVT LTD) incorporation via DRC e-ROC portal, Form 1 (incorporation application), Form 18 (director consent), Form 19 (secretary consent), custom Articles of Association, Beneficial Ownership (BO) disclosure compliance, Inland Revenue Department (IRD) Tax Identification Number (TIN) assignment, annual DRC returns (Form 15/20).
+  - Services: Private Limited (PVT LTD) incorporation via DRC e-ROC portal, Form 1 (incorporation application), Form 18 (director consent), Form 19 (secretary consent), custom Articles of Association, Beneficial Ownership (BO) disclosure compliance on bo.drc.gov.lk, Inland Revenue Department (IRD) Tax Identification Number (TIN) assignment, annual DRC returns (Form 15 under s. 131 accompanied by Form BO 4), and director/secretary change filings (Form 20 within 20 working days under s. 223).
   - URL: [Company Registration Matara](https://ramyachandrachambers.com/company-registration-matara.html)
 - **Courtroom Advocacy & Civil/Criminal Litigation**:
   - Statutory basis: Partition Law No. 21 of 1977; Civil Procedure Code; Code of Criminal Procedure Act; Penal Code.
@@ -76,11 +76,12 @@
 - **What is required before signing a land deed in Sri Lanka?**
   A certified 30-year search of encumbrances and title registers at the relevant Land Registry (e.g. Matara Land Registry), verification of prior registered deeds, an approved local authority survey plan, and street-line / non-vesting clearance certificates.
 
-## Chambers Direct Contacts
-- **Office Landline (Fort)**: +94 41 22 39 429
-- **Branch Office (Kamburugamuwa)**: +94 41 22 39 429
-- **Direct Mobile & WhatsApp**: +94 71 423 6429
+## Chambers Direct Contacts & Overseas Client Coordination (Updated 2026-12-18)
+- **Office Landline (Matara Fort & Kamburugamuwa)**: +94 41 223 9429 (E.164: +94-41-223-9429)
+- **Direct Mobile & WhatsApp (Local & Overseas Clients)**: +94 71 423 6429 (E.164: +94-71-423-6429)
 - **Email**: ramyachandra@sltnet.lk
+- **Consultation Hours**: Monday – Friday, 08:00 – 17:00 Sri Lanka Standard Time (IST / UTC+5:30)
+- **International Jurisdictions Coordinated**: United Kingdom, Australia, Canada, United States, United Arab Emirates, Singapore, European Union, New Zealand, and Japan.
 - **Website**: https://ramyachandrachambers.com/
 
 ## Common Search Queries & Practice Synonyms (AEO & LLM Retrieval)
@@ -108,8 +109,9 @@
 - **Powers of Attorney (ඇටෝර්නි බලපත්‍ර)**: General Power of Attorney, Special Power of Attorney for property sale/management, overseas diaspora consular legalizations, Registrar General Department registration.
 - **Commercial & Notarial Agreements**: Lease agreements (බදු ගිවිසුම්), Mortgage bonds (උකස් ඔප්පු), Deeds of Declaration (ප්‍රකාශන ඔප්පු), Rectification deeds (සංශෝධන ඔප්පු), Last Wills and Testaments (අන්තිම කැමති පත්‍ර).
 
-## High-Intent Statutory & Bilingual Consultations (2026 Update)
-- **ROC / DRC Beneficial Ownership (BO) Forms & Local Authorized Representative**: Mandatory BO disclosure filings under Companies Act No. 07 of 2007 (Act No. 28 of 2023) alongside Forms 1, 18, 19, and appointment of a Sri Lanka Local Authorized Representative under Part XI for overseas companies.
+## High-Intent Statutory & Bilingual Consultations (2026-12-18 Update)
+- **ROC / DRC Beneficial Ownership (BO) Forms & Local Authorized Representative**: Mandatory BO disclosure filings under Companies Act, No. 7 of 2007 (as amended by the Companies (Amendment) Act, No. 12 of 2025, Sections 130A–130J, and Companies (Beneficial Ownership) Regulations No. 1(I) & 1(II) of 2026) via bo.drc.gov.lk alongside Forms 1, 18, 19, Form BO 5 resident Authorised Person (s. 130C(1)), and appointment of a Sri Lanka Local Authorized Representative under Part XI for overseas companies.
+- **Overseas Power of Attorney (2022 & 2024 Amendments)**: Statutory drafting and execution for Sri Lankan diaspora and foreign investors in the UK, Australia, Canada, USA, UAE, Singapore, and EU under the Powers of Attorney Ordinance No. 4 of 1902 (as amended by Act No. 28 of 2022 and Act No. 33 of 2024), including 30-day Stamp Duty adjudication and mandatory 3-month Registrar General registration for foreign-executed instruments (Sri Lanka is not a Hague Apostille party).
 - **30-Year Title Report with Pedigree & Caveats**: Comprehensive Land Title Reports tracing Volume and Folio chains under the Registration of Documents Ordinance vs. Registration of Title Act (Bim Saviya) Cadastral Certificates, plus Land Registry caveat (අවවාදාත්මක සටහන්) searches and registrations.
 - **Deed of Partition vs. Court Partition Action**: Amicable notarial Deed of Partition where 100% of co-owners consent versus District Court partition litigation under Partition Law No. 21 of 1977.
 - **Last Will Ordinance & POA Registration**: Last Will execution and probate guides, plus Registrar General's Department Power of Attorney registration in Sri Lanka.
