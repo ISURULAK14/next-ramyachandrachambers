@@ -26,6 +26,9 @@ URL_LIST = [
     "https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html",
     "https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html",
     "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
+    "https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html",
+    "https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html",
+    "https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html",
     "https://ramyachandrachambers.com/privacy-policy.html",
     "https://ramyachandrachambers.com/terms-of-engagement.html"
 ]
