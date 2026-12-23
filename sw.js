@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgchambers-v24.20.0';
+const CACHE_NAME = 'rgchambers-v24.21.0';
 
 const PRECACHE_ASSETS = [
   '/',

@@ -1007,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         obs.unobserve(entry.target);
                     }
                 });
-            }, { rootMargin: '1600px' });
+            }, { rootMargin: '600px' });
             lazyIframes.forEach(f => {
                 observer.observe(f);
                 const container = f.closest('.map-container, .map-container-square, .residence-map-container, .office-card');
@@ -1052,9 +1052,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 150);
             }
         });
-        window.addEventListener('beforeunload', function() {
-            if (progressBar) progressBar.classList.add('active');
-        });
+        window.addEventListener('pagehide', function() {
+            if (progressBar) progressBar.classList.remove('active');
+        }, { passive: true });
 
         // Predictive Hover & Touchstart Fallback for Non-Chromium Browsers
         if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) {
