@@ -38,6 +38,11 @@ const PRECACHE_ASSETS = [
   '/kotavila1.webp',
   '/kotavila1-240.webp',
   '/kotavila2.webp',
+  '/images/world-map-accurate.webp?v=20261223',
+  '/images/snow-drift-1.webp?v=20261223',
+  '/images/snow-drift-2.webp?v=20261223',
+  '/images/snow-drift-3.webp?v=20261223',
+  '/images/snow-drift-4.webp?v=20261223',
 ];
 
 self.addEventListener('install', event => {

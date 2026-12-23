@@ -284,10 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const geodesicArc = document.getElementById('map-geodesic-arc');
     const cycleToggleBtn = document.getElementById('map-cycle-toggle');
     if (pins.length) {
-        const SVG_W = 4378.13;
-        const SVG_H = 2434.94;
-        const ORIGIN_X = 3144;
-        const ORIGIN_Y = 1273;
+        const SVG_W = 1200;
+        const SVG_H = 600;
+        const ORIGIN_X = 861.8;
+        const ORIGIN_Y = 308.7;
         const CYCLE_MS = 2000;
         const RESUME_MS = 3200;
 
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = pinEl.getAttribute('data-country') || pinEl.id.replace(/^pin-/, '');
             let d = '';
             if (key === 'srilanka') {
-                d = `M ${ORIGIN_X - 26} ${ORIGIN_Y} A 26 26 0 1 1 ${ORIGIN_X + 26} ${ORIGIN_Y} A 26 26 0 1 1 ${ORIGIN_X - 26} ${ORIGIN_Y}`;
+                d = `M ${ORIGIN_X - 10} ${ORIGIN_Y} A 10 10 0 1 1 ${ORIGIN_X + 10} ${ORIGIN_Y} A 10 10 0 1 1 ${ORIGIN_X - 10} ${ORIGIN_Y}`;
             } else {
                 const xPct = parseFloat(pinEl.style.left) || 50;
                 const yPct = parseFloat(pinEl.style.top) || 50;
@@ -347,14 +347,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const ty = (yPct / 100) * SVG_H;
                 const dist = Math.hypot(tx - ORIGIN_X, ty - ORIGIN_Y);
                 const cx = (ORIGIN_X + tx) / 2;
-                const cy = Math.max(90, Math.min(ORIGIN_Y, ty) - Math.min(580, dist * 0.28));
+                const cy = Math.max(22, Math.min(ORIGIN_Y, ty) - Math.min(145, dist * 0.28));
                 d = `M ${ORIGIN_X.toFixed(1)} ${ORIGIN_Y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
             }
             geodesicArc.setAttribute('d', d);
             geodesicArc.classList.add('is-drawing');
             const allowMotion = !reducedMotion() || (mapWrapper && mapWrapper.classList.contains('map-force-motion'));
             if (allowMotion && typeof geodesicArc.animate === 'function') {
-                const len = typeof geodesicArc.getTotalLength === 'function' ? geodesicArc.getTotalLength() : 1200;
+                const len = typeof geodesicArc.getTotalLength === 'function' ? geodesicArc.getTotalLength() : 400;
                 geodesicArc.animate(
                     [
                         { strokeDasharray: `${len} ${len}`, strokeDashoffset: len, opacity: 0.15 },
