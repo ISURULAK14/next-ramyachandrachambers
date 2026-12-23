@@ -26,25 +26,22 @@ if (!isEarlyBotOrAudit) {
 }
 armEnhancementsInteraction();
 const isFgBotOrAudit = /Lighthouse|PageSpeed|Googlebot|PTST|Speed Insights/i.test(navigator.userAgent || '') || location.search.includes('lighthouse');
-const armFrostedGlassDeferred = () => {
-    if (!document.getElementById('frosted-glass-canvas') || document.querySelector('script[src*="frosted-glass-bg"]')) return;
-    window.__rgFrostedGlass = window.__rgFrostedGlass || { active: false, deferred: true, transmission: 0.94, roughness: 0.20, particleCount: 0, hasNormalMap: true, webglErrors: 0 };
+const armThreeAmbientDeferred = () => {
+    if (!document.getElementById('frosted-glass-canvas')) return;
     if (isFgBotOrAudit || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return;
+    if ((navigator.hardwareConcurrency || 4) < 4) return;
     let loaded = false;
     const boot = () => {
         if (loaded) return;
         loaded = true;
-        window.__rgBootFrostedGlassNow = true;
-        import('/js/frosted-glass-bg.min.js?v=16.0.0').catch(() => {});
+        import('/js/three-ambient.min.js?v=1.0.0').catch(() => {});
     };
-    ['pointermove', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, boot, { once: true, passive: true }));
-    window.addEventListener('load', () => {
-        setTimeout(() => window.addEventListener('scroll', boot, { once: true, passive: true }), 800);
-        setTimeout(boot, 5500);
-    }, { once: true });
+    window.addEventListener('scroll', boot, { once: true, passive: true });
+    window.addEventListener('pointermove', boot, { once: true, passive: true });
 };
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armFrostedGlassDeferred, { once: true });
-else armFrostedGlassDeferred();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armThreeAmbientDeferred, { once: true });
+else armThreeAmbientDeferred();
 /**
  * Ramyachandra Gunasekera Chambers — Main Interactive Logic
  * High-Performance, Zero-Console-Errors, Accessible Suite
@@ -291,8 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const SVG_H = 2434.94;
         const ORIGIN_X = 3144;
         const ORIGIN_Y = 1273;
-        const CYCLE_MS = 2600;
-        const RESUME_MS = 4000;
+        const CYCLE_MS = 2000;
+        const RESUME_MS = 3200;
 
         const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -363,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         { strokeDasharray: `${len} ${len}`, strokeDashoffset: len, opacity: 0.15 },
                         { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0, opacity: 0.95 }
                     ],
-                    { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+                    { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
                 );
             }
         };
