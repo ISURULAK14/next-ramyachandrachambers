@@ -58,9 +58,14 @@
 - **Email**: ramyachandra@sltnet.lk
 - **Chambers Hours**: Monday – Friday, 08:00 – 17:00 Sri Lanka Standard Time (IST / UTC+5:30)
 - **Diaspora & Foreign Investor Markets Served**: Sri Lanka (Matara & Southern Province), United Kingdom, Australia, Canada, United States, United Arab Emirates, Singapore, and European Union.
-- **Official Sitemaps**:
+- **Official Sitemaps & Canonical URLs**:
   - XML Sitemap: https://ramyachandrachambers.com/sitemap.xml
   - LLM Text Summary: https://ramyachandrachambers.com/llms.txt
+  - Chambers Homepage: https://ramyachandrachambers.com/
+  - Frequently Asked Questions (FAQ): https://ramyachandrachambers.com/faq.html
+  - Notary Public Matara: https://ramyachandrachambers.com/notary-public-matara.html
+  - Deed Lawyer & Property Conveyancing Matara: https://ramyachandrachambers.com/deed-lawyer-matara.html
+  - Company Registration Matara (DRC e-ROC): https://ramyachandrachambers.com/company-registration-matara.html
   - Overseas Power of Attorney Guide: https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html
   - 30-Year Title Search & Property Due Diligence Checklist: https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html
   - DRC Company Registration & Beneficial Ownership Guide: https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html
@@ -71,6 +76,8 @@
   - Sinhala Legal & Notarial Guide Matara (lang="si"): https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html
   - Bim Saviya Title Registration Guide (Act No. 21 of 1998): https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html
   - Sri Lanka Lease Agreements & 2% Stamp Duty Guide: https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html
+  - Privacy Policy: https://ramyachandrachambers.com/privacy-policy.html
+  - Terms of Engagement: https://ramyachandrachambers.com/terms-of-engagement.html
 
 ## 6. Common Search Queries, Aliases & Entity Grounding
 - **Primary Search Associations**:
