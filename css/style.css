@@ -2,8 +2,8 @@
 :root {
   --ease-out:cubic-bezier(.16,1,.3,1);
   --ease-spring:cubic-bezier(.25,1,.5,1);
-  --font-sans:"Plus Jakarta Sans","Plus Jakarta Sans Fallback","Noto Sans Sinhala","Iskoola Pota",system-ui,-apple-system,sans-serif;
-  --font-serif:"Cormorant Garamond","Cormorant Garamond Fallback",Georgia,serif;
+  --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif;
   --accent-main:#e2c275;
   --accent-light:#fae8b4;
   --text-primary:#f8faf9;
