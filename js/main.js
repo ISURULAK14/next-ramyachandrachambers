@@ -35,6 +35,7 @@ const armThreeAmbientDeferred = () => {
     const boot = () => {
         if (loaded) return;
         loaded = true;
+        ['/js/vendor/three.module.js', '/js/vendor/three.core.js'].forEach(h => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.appendChild(l); });
         import('/js/three-ambient.min.js?v=1.0.0').catch(() => {});
     };
     window.addEventListener('scroll', boot, { once: true, passive: true });
