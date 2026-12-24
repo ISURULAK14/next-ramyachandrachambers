@@ -138,7 +138,7 @@
     setTimeout(function () {
       var pending = measureSurfaces();
       var cursor = 0;
-      var BATCH = 4;
+      var BATCH = 2;
 
       function processBatch() {
         var end = Math.min(cursor + BATCH, pending.length);
