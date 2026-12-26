@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgchambers-v24.33.0';
+const CACHE_NAME = 'rgchambers-v24.34.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -10,6 +10,7 @@ const PRECACHE_ASSETS = [
   '/overseas-power-of-attorney-sri-lanka.html',
   '/land-registry-title-search-sri-lanka.html',
   '/company-registration-sri-lanka-beneficial-ownership.html',
+  '/annual-return-form-15-eroc-sri-lanka.html',
   '/land-partition-law-procedure-sri-lanka.html',
   '/foreign-investment-property-acquisition-sri-lanka.html',
   '/last-will-testamentary-probate-sri-lanka.html',

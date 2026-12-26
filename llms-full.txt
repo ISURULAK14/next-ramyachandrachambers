@@ -125,3 +125,8 @@
 - **Mortgage Deed / Bond**: 0.1% (Rs. 1 per Rs. 1,000 or part thereof).
 - **Sworn Affidavit**: Fixed Rs. 50.
 - **2026 Capital Gains Tax (CGT)**: 15% for individuals and partnerships under Inland Revenue (Amendment) Act, No. 11 of 2026 (effective June 3, 2026), 30% for companies, due within 30 days after the end of the month of realization; Principal Place of Residence exemption applies when owned continuously >= 3 years and occupied >= 2 of those 3 years.
+
+## Corporate, eROC & Beneficial Ownership (BO 1–BO 8) Statutory Hubs
+- [Beneficial Ownership (BO 1–BO 8) Documentation & ROC Filings](https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html): Companies (Amendment) Act No. 12 of 2025 (ss. 130A–130J), BO Regulations No. 1 of 2026 (Gazette 2480/48, operative 30 March 2026), 10% UBO threshold, BO 1–BO 8 forms on bo.drc.gov.lk, s. 130C Authorised Person (BO 5), and Gazettes 2509/67 & 2511/47 late fee regularisation (Rs. 1,000/week from 22 Oct 2026).
+- [Company Registration (eROC) & Registered Company Secretarial Services](https://ramyachandrachambers.com/company-registration-matara.html): Private Limited ((Pvt) Ltd), Guarantee & Part XI Overseas Company incorporation on eroc.drc.gov.lk, Forms 1, 18, 19, 6, 13, 20, Articles of Association, statutory registers, and Matara/Southern Province & overseas coordination.
+- [Annual Return Filing (Form 15) & BO Form 4 Compliance](https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html): Section 131 Companies Act No. 07 of 2007 Annual Return (Form 15) within 30 working days of AGM (or s. 144 written resolution), pre-filing Form 20/13/6 reconciliation, and annual BO Form 4 confirmation on bo.drc.gov.lk.

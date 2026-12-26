@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 Automated IndexNow Submitter for https://ramyachandrachambers.com/
-Notifies search engines (Bing, Yandex, Seznam, Naver) immediately when content changes.
+Dynamically reads all canonical URLs from sitemap.xml so submissions stay 100% synced.
 """
-import urllib.request
+import os
+import re
 import json
 import ssl
+import urllib.request
 
 HOST = "ramyachandrachambers.com"
 KEYS = [
@@ -13,25 +15,12 @@ KEYS = [
     "8796e635b2be4fbb80453e5cd791ed92"
 ]
 
-URL_LIST = [
-    "https://ramyachandrachambers.com/",
-    "https://ramyachandrachambers.com/faq.html",
-    "https://ramyachandrachambers.com/notary-public-matara.html",
-    "https://ramyachandrachambers.com/deed-lawyer-matara.html",
-    "https://ramyachandrachambers.com/company-registration-matara.html",
-    "https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html",
-    "https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html",
-    "https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html",
-    "https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html",
-    "https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html",
-    "https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html",
-    "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
-    "https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html",
-    "https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html",
-    "https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html",
-    "https://ramyachandrachambers.com/privacy-policy.html",
-    "https://ramyachandrachambers.com/terms-of-engagement.html"
-]
+def load_urls_from_sitemap():
+    sm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitemap.xml")
+    with open(sm_path, "r", encoding="utf-8") as f:
+        return re.findall(r"<loc>(https://[^<]+)</loc>", f.read())
+
+URL_LIST = load_urls_from_sitemap()
 
 ENDPOINTS = [
     "https://api.indexnow.org/indexnow",
@@ -46,31 +35,19 @@ def submit():
         "Content-Type": "application/json; charset=utf-8",
         "User-Agent": "IndexNowSubmitter/1.0 (ramyachandrachambers.com)"
     }
-
     for key in KEYS:
         key_location = f"https://{HOST}/{key}.txt"
-        payload = {
-            "host": HOST,
-            "key": key,
-            "keyLocation": key_location,
-            "urlList": URL_LIST
-        }
-        data = json.dumps(payload).encode('utf-8')
-
+        payload = {"host": HOST, "key": key, "keyLocation": key_location, "urlList": URL_LIST}
+        data = json.dumps(payload).encode("utf-8")
         print(f"\n--- Submitting with Key: {key} ---")
         for endpoint in ENDPOINTS:
             print(f"Submitting {len(URL_LIST)} URLs to {endpoint}...")
             try:
                 req = urllib.request.Request(endpoint, data=data, headers=headers, method="POST")
                 with urllib.request.urlopen(req, context=ctx, timeout=10) as response:
-                    status = response.getcode()
-                    print(f"  Status: {status} OK")
+                    print(f"  Status: {response.getcode()} OK")
             except urllib.error.HTTPError as e:
                 print(f"  HTTPError: {e.code} - {e.reason}")
-                try:
-                    print(f"  Response: {e.read().decode('utf-8')}")
-                except Exception:
-                    pass
             except Exception as e:
                 print(f"  Error: {e}")
 
