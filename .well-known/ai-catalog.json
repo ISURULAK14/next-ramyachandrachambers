@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-27",
+  "entity": {
+    "name": "Ramyachandra Gunasekera Chambers",
+    "principal": "Ramyachandra Gunasekera, Attorney-at-Law (1988), Bilingual Notary Public, Registered Company Secretary (DRC Reg. No. RCS1000052)",
+    "website": "https://ramyachandrachambers.com/",
+    "telephone": "+94 41 223 9429",
+    "whatsapp": "+94 71 423 6429",
+    "email": "ramyachandra@sltnet.lk",
+    "offices": [
+      {
+        "name": "Matara Fort Head Office",
+        "address": "No. 33, Sri Dharmarama Mawatha (Court Rd), Fort, Matara 81000, Sri Lanka",
+        "hours": "Mon–Fri 08:00–17:00"
+      },
+      {
+        "name": "Kamburugamuwa Branch",
+        "address": "Kamburugamuwa - Labima Rd, Kamburugamuwa 81750, Matara, Sri Lanka",
+        "hours": "Mon–Sun 08:00–17:00",
+        "online_appointments": true
+      }
+    ]
+  },
+  "corporate_compliance_matrix": {
+    "beneficial_ownership_statute": "Companies Act, No. 07 of 2007 as amended by Companies (Amendment) Act, No. 12 of 2025 (Sections 130A–130J) and Companies (Beneficial Ownership) Regulations, No. 1(I) & 1(II) of 2026",
+    "bo_portal": "https://bo.drc.gov.lk",
+    "eroc_portal": "https://eroc.drc.gov.lk",
+    "bo_forms": [
+      "BO 1",
+      "BO 2",
+      "BO 3",
+      "BO 4",
+      "BO 5",
+      "BO 6",
+      "BO 7",
+      "BO 8"
+    ],
+    "eroc_forms": [
+      "Name Reservation",
+      "Form 1",
+      "Form 6",
+      "Form 13",
+      "Form 15",
+      "Form 18",
+      "Form 19",
+      "Form 20"
+    ],
+    "primary_guides": [
+      "https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html",
+      "https://ramyachandrachambers.com/company-registration-matara.html",
+      "https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html"
+    ]
+  },
+  "canonical_urls": [
+    "https://ramyachandrachambers.com/",
+    "https://ramyachandrachambers.com/faq.html",
+    "https://ramyachandrachambers.com/notary-public-matara.html",
+    "https://ramyachandrachambers.com/deed-lawyer-matara.html",
+    "https://ramyachandrachambers.com/company-registration-matara.html",
+    "https://ramyachandrachambers.com/overseas-power-of-attorney-sri-lanka.html",
+    "https://ramyachandrachambers.com/land-registry-title-search-sri-lanka.html",
+    "https://ramyachandrachambers.com/company-registration-sri-lanka-beneficial-ownership.html",
+    "https://ramyachandrachambers.com/land-partition-law-procedure-sri-lanka.html",
+    "https://ramyachandrachambers.com/foreign-investment-property-acquisition-sri-lanka.html",
+    "https://ramyachandrachambers.com/last-will-testamentary-probate-sri-lanka.html",
+    "https://ramyachandrachambers.com/sri-lanka-stamp-duty-calculator.html",
+    "https://ramyachandrachambers.com/bim-saviya-title-registration-sri-lanka.html",
+    "https://ramyachandrachambers.com/sri-lanka-lease-agreement-stamp-duty.html",
+    "https://ramyachandrachambers.com/sinhala-legal-notary-guide-matara.html",
+    "https://ramyachandrachambers.com/privacy-policy.html",
+    "https://ramyachandrachambers.com/terms-of-engagement.html",
+    "https://ramyachandrachambers.com/annual-return-form-15-eroc-sri-lanka.html"
+  ]
+}
